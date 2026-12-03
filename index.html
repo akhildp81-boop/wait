@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>While You Wait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* layout: one phone-width column; a sky that follows the hour, then three stacked "postcard" panels: music, play, smile */
+:root{
+  --sky1:#ffb38a; --sky2:#ff7a9a; --sky3:#7b5cff;
+  --bg:#fff6ec; --card:#ffffff; --ink:#1d1631; --muted:#6f6481; --line:#eadfd6;
+  --coral:#ff6a5b; --teal:#13a89e; --gold:#ffb020;
+  --disp:"Bricolage Grotesque","Sora",system-ui,sans-serif; --serif:"Fraunces",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#17122a; --card:#221a3a; --ink:#f6efff; --muted:#b4a9c8; --line:#352b52; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#17122a; --card:#221a3a; --ink:#f6efff; --muted:#b4a9c8; --line:#352b52; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--disp)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px;display:grid;gap:18px}
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);background:linear-gradient(180deg,var(--sky3),var(--sky2) 55%,var(--sky1));color:#fff;position:relative;overflow:hidden}
+.hero .in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:34px;position:relative;z-index:1}
+.sun{position:absolute;right:-30px;top:40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff5c4,#ffd27a 55%,rgba(255,210,122,0) 72%);opacity:.95}
+.sea{position:absolute;left:0;right:0;bottom:0;height:46px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0 2px,transparent 2px 9px),linear-gradient(180deg,#3e8fb0,#1f5f8a)}
+.chip{display:inline-block;background:rgba(255,255,255,.92);color:#1d1631;font:700 12px/1 var(--mono);letter-spacing:.12em;padding:8px 12px;border-radius:99px}
+h1{font:italic 600 clamp(34px,9vw,46px)/1.05 var(--serif);margin:16px 0 10px;text-wrap:balance}
+.lede{font-size:17px;max-width:30ch;margin:0 0 52px;opacity:.95}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px;min-width:0}
+.card h2{font:800 22px/1.15 var(--disp);margin:0}
+.eyebrow{font:700 11px/1 var(--mono);letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.now{display:grid;gap:4px;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--coral),#ff9a5b);color:#fff;text-decoration:none}
+.now strong{font:800 20px/1.2 var(--disp)} .now span{opacity:.92}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{display:grid;gap:2px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:var(--bg)}
+.tile b{font:700 15px/1.25 var(--disp)} .tile small{color:var(--muted);font-size:13px}
+.tile:focus-visible,.now:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:700 14px var(--disp);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#9fe3f0,#3e8fb0);position:relative;touch-action:none;user-select:none}
+canvas{display:block;width:100%;height:auto}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 13px var(--mono);color:var(--muted)}
+.big{font:800 15px var(--disp);background:var(--teal);color:#fff;border:0;border-radius:12px;padding:10px 16px;cursor:pointer}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mem button{aspect-ratio:1;max-width:100%;border:0;border-radius:14px;font-size:clamp(26px,8vw,36px);cursor:pointer;background:linear-gradient(135deg,var(--sky3),var(--sky2));color:transparent;transition:transform .2s}
+.mem button.open{background:var(--bg);color:inherit;box-shadow:inset 0 0 0 2px var(--line)}
+.mem button.done{background:#d6f5ea;color:inherit}
+.breath{display:grid;place-items:center;height:260px;border-radius:16px;background:radial-gradient(circle,#2a8f8a,#14405a)}
+.orb{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9fe3f0 60%,#3e8fb0);display:grid;place-items:center;color:#14405a;font:700 13px var(--mono);letter-spacing:.08em;transition:transform 4s ease-in-out}
+.orb.in{transform:scale(2.1)}
+.briefs{display:grid;gap:8px}
+.brief{border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.brief summary{cursor:pointer;padding:12px 14px;font:700 15px/1.3 var(--disp);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.brief summary::after{content:"+";color:var(--muted)} .brief[open] summary::after{content:"–"}
+.brief .bb{padding:0 14px 14px;display:grid;gap:8px;color:var(--ink);font-size:15px}
+.brief .bb p{margin:0} .brief .bb .why{font:italic 500 16px/1.4 var(--serif);color:var(--muted)}
+.plan{display:grid;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.plan li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.plan li span:last-child{font:700 13px var(--mono);color:var(--teal);white-space:nowrap}
+#mine .brief{background:var(--card)}
+.foodtabs{display:flex;gap:8px;flex-wrap:wrap}
+.foodtabs button{font:700 14px var(--disp);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;cursor:pointer}
+.foodtabs button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.dishes{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dishes li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.dishes b{font:700 15px/1.3 var(--disp)} .dishes span{color:var(--muted);font-size:14px}
+.dishes .th{font:500 13px var(--mono);color:var(--teal)}
+.dishes .say{border:1px solid var(--line);background:var(--card,transparent);color:var(--teal);border-radius:999px;width:30px;height:30px;font-size:12px;cursor:pointer;vertical-align:middle;margin-left:4px}
+#near{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+#near h3{margin:0;font:800 17px/1.3 var(--disp)} #near p{margin:0;font-size:14.5px} #near .note{color:var(--muted);font-size:13px}
+.ph{font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--coral);margin-top:6px!important}
+.shots{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.tips{display:grid;gap:10px}
+.tip{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.tip b{font:700 15px/1.25 var(--disp)} .tip span{color:var(--muted);font-size:14px}
+.foot{text-align:center;color:var(--muted);font:italic 500 16px var(--serif);padding-top:6px}
+@media (prefers-reduced-motion: reduce){.orb{transition:none}}
+</style>
+
+<header class="hero">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="in">
+    <span class="chip" id="hello">✦ SAWASDEE</span>
+    <h1 id="greet">good afternoon, sunshine.</h1>
+    <p class="lede" id="lede">Your ride is on its way. Breathe out, put on a song, play a little. You're on holiday.</p>
+  </div>
+  <div class="sea" aria-hidden="true"></div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="mine" aria-labelledby="y-h" hidden>
+    <span class="eyebrow">Your tour today</span>
+    <h2 id="y-h">Read this on the way</h2>
+    <div id="mineBody"></div>
+  </section>
+
+  <section class="card" aria-labelledby="m-h">
+    <span class="eyebrow">Music for right now</span>
+    <h2 id="m-h">Press play, let Thailand do the rest</h2>
+    <a class="now" id="nowSong" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=chill+beach+music+playlist">
+      <strong id="nowTitle">Afternoon beach chill</strong><span id="nowSub">Soft beats for a slow, warm afternoon</span>
+    </a>
+    <div class="grid" id="songs"></div>
+    <span class="eyebrow" style="margin-top:6px">Songs from home</span>
+    <div class="grid" id="home"></div>
+  </section>
+
+  <section class="card" aria-labelledby="p-h">
+    <span class="eyebrow">Play while you wait</span>
+    <h2 id="p-h">Three tiny games, no words needed</h2>
+    <div class="tabs" role="group" aria-label="Choose a game">
+      <button id="t-catch" aria-pressed="true">Catch the coconuts</button>
+      <button id="t-mem" aria-pressed="false">Fruit pairs</button>
+      <button id="t-breath" aria-pressed="false">Breathe</button>
+    </div>
+    <div id="g-catch">
+      <div class="stage"><canvas id="cv" width="520" height="420" aria-label="Catch the coconuts game: move the basket left and right"></canvas></div>
+      <div class="hud"><span id="score">score 0</span><span id="best">best 0</span><button class="big" id="go">Play</button></div>
+    </div>
+    <div id="g-mem" hidden>
+      <div class="mem" id="mem"></div>
+      <div class="hud"><span id="moves">moves 0</span><button class="big" id="again">New round</button></div>
+    </div>
+    <div id="g-breath" hidden>
+      <div class="breath"><div class="orb" id="orb">BREATHE</div></div>
+      <div class="hud"><span>In for 4, out for 4. One minute is enough.</span><button class="big" id="bgo">Start</button></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-h">
+    <span class="eyebrow">Smile break</span>
+    <h2 id="s-h">Laugh in any language</h2>
+    <div class="grid" id="smiles"></div>
+  </section>
+
+
+
+  <section class="card" aria-labelledby="f-h">
+    <span class="eyebrow">Eat well, spend smart</span>
+    <h2 id="f-h">Good food near you, without overspending</h2>
+    <div id="near" hidden></div>
+    <div class="foodtabs" role="group" aria-label="Food type">
+      <button id="ft-veg" aria-pressed="true">Thai · veg</button>
+      <button id="ft-non" aria-pressed="false">Thai · non-veg</button>
+      <button id="ft-say" aria-pressed="false">Say it in Thai</button>
+    </div>
+    <ul class="dishes" id="dishes"></ul>
+    <div class="tips">
+      <div class="tip"><b>Your package already covers your trip</b><span>Everything on your tickets is booked and paid. Extra tours, shows or shopping stops are only if you really want them: no one needs to sell you anything.</span></div>
+      <div class="tip"><b>Getting around</b><span>Use the Grab or Bolt app for a fixed price shown before you ride. For a tuk-tuk, agree the price before you get in.</span></div>
+      <div class="tip"><b>Money</b><span>Exchange booths in town give better rates than the airport. Thai ATMs usually charge about 220 baht per withdrawal, so take out more at once rather than many small amounts.</span></div>
+      <div class="tip"><b>Shops and markets</b><span>7-Eleven has water, snacks, SIM cards and toasties at fixed prices. At markets a friendly bargain is normal; start around two-thirds of the first price, with a smile.</span></div>
+      <div class="tip"><b>Street food</b><span>Most dishes cost 50 to 100 baht. Busy stalls with locals queuing are the freshest. Drink bottled water.</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="c-h">
+    <span class="eyebrow">Thailand, the easy way</span>
+    <h2 id="c-h">A few local ways that make every day smoother</h2>
+    <div class="tips">
+      <div class="tip"><b>Jai yen yen: keep a cool heart</b><span>Thais value calm. A raised voice makes everyone lose face and things move slower, not faster. A smile and a soft "khob khun ka / krap" (thank you) opens every door.</span></div>
+      <div class="tip"><b>Why the time matters</b><span>Boats leave the pier at fixed times and the sea doesn't wait. Join tours collect guests from several hotels, so the van may arrive anywhere in a 15 to 30 minute window, and it can wait only about 5 minutes at each hotel. Be in the lobby 10 minutes early and the whole day runs on time.</span></div>
+      <div class="tip"><b>Private tours have a planned clock</b><span>Your driver is booked for a set number of hours, with time planned for each stop. Following the plan means you see every place on your list. If you love a stop and want more time, just tell the driver early so the rest of the day can be adjusted.</span></div>
+      <div class="tip"><b>Traffic is real</b><span>Patong, Phuket Town and the airport road get busy, especially in the evening and on rainy days. Leaving on time is the best way to arrive relaxed.</span></div>
+      <div class="tip"><b>Temples</b><span>Shoulders and knees covered, shoes off where you see shoes outside, and don't point your feet at a Buddha image. Speak softly inside.</span></div>
+      <div class="tip"><b>Small things Thais notice</b><span>Don't touch anyone's head, use your right hand to give or receive, and always speak respectfully about the King and royal family.</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="w-h">
+    <span class="eyebrow">Everyday Thai</span>
+    <h2 id="w-h">A few Thai words that bring out big smiles</h2>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:15px;line-height:1.45">Add <b>ka</b> at the end if you are a woman, <b>krap</b> if you are a man: it makes anything polite. Tap ▶ to hear it.</p>
+    <div class="foodtabs" role="group" aria-label="Thai words">
+      <button id="wt-hello" aria-pressed="true">Hello &amp; thanks</button>
+      <button id="wt-shop" aria-pressed="false">Shopping</button>
+      <button id="wt-go" aria-pressed="false">Getting around</button>
+      <button id="wt-num" aria-pressed="false">Numbers</button>
+    </div>
+    <p id="sayNote" hidden style="margin:0 0 8px;color:var(--muted);font-size:14px">This phone has no Thai voice installed, so ▶ reads the English spelling. For the real Thai sound, add a Thai voice in the phone's settings (Accessibility → Spoken content → Voices), or show the Thai words to the person you are talking to.</p>
+    <ul class="dishes" id="words"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="k-h">
+    <span class="eyebrow">Before your tour</span>
+    <h2 id="k-h">A little packing list, so the day is easy</h2>
+    <div class="tips">
+      <div class="tip"><b>National park fee</b><span>If your ticket says the park fee is not included, please carry it in cash (Thai baht). It is paid at the park, usually 200 to 400 baht per adult.</span></div>
+      <div class="tip"><b>Island &amp; boat tours</b><span>Swimwear under your clothes, towel, sunscreen, hat and sunglasses, a change of clothes, sandals, and a waterproof pouch for your phone.</span></div>
+      <div class="tip"><b>Rafting, ATV &amp; zipline</b><span>Clothes that can get wet and muddy, shoes or sandals with straps, a spare set of clothes and a towel. Leave valuables at the hotel.</span></div>
+      <div class="tip"><b>Jungle tour &amp; hot springs</b><span>Swimwear, towel, comfortable walking shoes, insect spray and water. Temples ask for shoulders and knees covered.</span></div>
+      <div class="tip"><b>City tour &amp; temples</b><span>Shoulders and knees covered (a light scarf or sarong works), easy shoes, hat and water.</span></div>
+      <div class="tip"><b>Elephant sanctuary</b><span>Clothes you don't mind getting muddy, swimwear, a change of clothes, towel and insect spray.</span></div>
+    </div>
+  </section>
+
+  <p class="foot">have the most beautiful day ✦ we're glad you're here</p>
+</main>
+
+<script>
+const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+const SONGS = [
+  {when: [5, 11], title: "Morning coffee acoustic", sub: "Gentle guitar for a slow, sunny start", q: "morning coffee acoustic chill playlist"},
+  {when: [11, 16], title: "Afternoon beach chill", sub: "Soft beats for a slow, warm afternoon", q: "chill beach music playlist"},
+  {when: [16, 20], title: "Sunset lounge", sub: "Golden hour, cool drink, easy grooves", q: "sunset lounge chill playlist"},
+  {when: [20, 29], title: "Calm night piano", sub: "Quiet keys for a soft evening", q: "calm night piano relaxing music"},
+  {title: "Thai instrumental", sub: "Ranat and khim, peaceful and local", q: "thai traditional instrumental relaxing music"},
+  {title: "Ocean waves", sub: "Just the sea, nothing else", q: "ocean waves sounds relaxing"},
+  {title: "Feel-good hits", sub: "Songs that make everyone hum", q: "feel good songs playlist"},
+  {title: "Bollywood chill", sub: "Soft favourites from home", q: "bollywood chill lofi playlist"}];
+const HOME = [
+  {title: "Malayalam melodies", sub: "Evergreen songs from Kerala", q: "malayalam evergreen melody songs"},
+  {title: "Tamil melodies", sub: "Soulful Tamil hits", q: "tamil melody songs hits"},
+  {title: "Kannada melodies", sub: "Sweet songs from Karnataka", q: "kannada melody songs hits"},
+  {title: "Telugu melodies", sub: "Feel-good Telugu songs", q: "telugu melody songs hits"},
+  {title: "Ghazals", sub: "Jagjit Singh, Ghulam Ali, slow and deep", q: "best ghazals jagjit singh ghulam ali"},
+  {title: "Old Hindi classics", sub: "Kishore, Lata, Rafi, golden years", q: "old hindi songs kishore kumar lata mangeshkar rafi"},
+  {title: "Old Malayalam songs", sub: "Yesudas and Chithra classics", q: "old malayalam songs yesudas chithra"},
+  {title: "Old Tamil songs", sub: "Ilaiyaraaja and SPB magic", q: "ilaiyaraaja spb old tamil songs"},
+  {title: "Punjabi hits", sub: "When the group wants to dance", q: "punjabi hit songs playlist"}];
+const SMILES = [
+  {title: "Funny animals", sub: "The classics never fail", q: "funny animals compilation try not to laugh"},
+  {title: "Babies laughing", sub: "Pure, contagious joy", q: "babies laughing hysterically compilation"},
+  {title: "Elephants at play", sub: "Thailand's gentle giants having fun", q: "baby elephants playing funny"},
+  {title: "Cats being cats", sub: "Confident, clumsy, perfect", q: "funny cats compilation"},
+  {title: "Silent comedy", sub: "Big laughs, zero words", q: "silent comedy funny clips no words"},
+  {title: "Dogs doing their best", sub: "Good boys, honest effort", q: "funny dogs compilation"}];
+const H = new Date().getHours(), hh = H < 5 ? H + 24 : H;
+const slot = SONGS.find(s => s.when && hh >= s.when[0] && hh < s.when[1]) || SONGS[1];
+const greet = H >= 5 && H < 12 ? "good morning, sunshine." : H < 17 && H >= 12 ? "good afternoon, sunshine." : H >= 17 && H < 21 ? "good evening, golden one." : "hello, night owl.";
+document.getElementById("greet").textContent = greet;
+const now = document.getElementById("nowSong"); now.href = yt(slot.q);
+document.getElementById("nowTitle").textContent = slot.title; document.getElementById("nowSub").textContent = slot.sub;
+const tile = x => { const a = document.createElement("a"); a.className = "tile"; a.href = yt(x.q); a.target = "_blank"; a.rel = "noopener";
+  a.innerHTML = "<b></b><small></small>"; a.querySelector("b").textContent = x.title; a.querySelector("small").textContent = x.sub; return a; };
+document.getElementById("songs").append(...SONGS.filter(s => s !== slot).map(tile));
+document.getElementById("home").append(...HOME.map(tile));
+document.getElementById("smiles").append(...SMILES.map(tile));
+if (H >= 18 || H < 6) document.documentElement.style.setProperty("--sky3", "#2b1b5a");
+
+/* tour briefings: the ticket's QR opens this page at #<tour> and that briefing shows first */
+const BRIEFS = [
+  {id: "phi-phi", t: "Phi Phi Islands", why: "The postcard of Thailand: emerald water, towering cliffs, white sand.",
+    p: ["Two main islands: Phi Phi Don, with the village and Tonsai pier, and Phi Phi Leh, the wild one with Maya Bay, Pileh Lagoon and Viking Cave.",
+        "Maya Bay became world famous from the film The Beach (2000). It was closed for years to let the coral recover; today you walk in from the back of the island and swimming in the bay is not allowed.",
+        "A usual day: Maya Bay, Pileh Lagoon, Monkey Beach, a snorkel stop, lunch on Phi Phi Don, then Khai or Bamboo Island for the beach.",
+        "The islands are a national park, so a park fee applies. Boats keep a tight schedule: be at the meeting point on time and back at the boat when the crew calls."]},
+  {id: "james-bond", t: "James Bond Island & Phang Nga Bay", why: "Limestone towers rising straight out of a jade-green bay.",
+    p: ["Phang Nga Bay holds hundreds of karst islands. Khao Phing Kan and the needle-shaped Ko Tapu were filmed in The Man with the Golden Gun (1974), and the name stuck.",
+        "Most trips paddle by canoe into hongs, hidden lagoons inside the islands that you enter through low sea caves at the right tide.",
+        "Many tours stop at Koh Panyee, a fishing village built on stilts over the water.",
+        "Tides decide the canoe times, so the boat moves on schedule. Park fee applies unless your ticket says included."]},
+  {id: "four-islands", t: "Krabi 4 Islands", why: "Four classic stops, each with its own surprise.",
+    p: ["Phra Nang Cave Beach on Railay, with its cliffs and the little cave shrine.",
+        "Chicken Island, named for the rock that looks like a chicken's head.",
+        "Tup Island, where at low tide a sandbar appears and you can walk on the sea to the next island.",
+        "Poda Island for lunch and a swim. Park fee applies unless your ticket says included."]},
+  {id: "hong-island", t: "Hong Island, Krabi", why: "\"Hong\" means room: a lagoon hidden inside a ring of cliffs.",
+    p: ["The boat slips into the lagoon through a narrow gap, then opens into a calm, still pool walled by limestone.",
+        "There is a beach for swimming and a viewpoint with steps for the best photo.",
+        "Lagoon entry depends on the tide, so the crew keeps strict times. Park fee applies unless included."]},
+  {id: "seven-islands", t: "Krabi 7 Islands & Sunset", why: "The 4 Islands, then a sunset at sea and glowing plankton.",
+    p: ["After the classic island stops, the boat waits for sunset on the water.",
+        "When it gets dark, swim and watch the bioluminescent plankton sparkle around your hands.",
+        "You return after dark, so keep a dry layer and your phone in a waterproof pouch."]},
+  {id: "coral-island", t: "Coral & Racha Islands", why: "Clear water close to Phuket, great for families and snorkelling.",
+    p: ["Coral Island (Koh Hey) is about 15 minutes by speedboat from Chalong, with soft sand and easy snorkelling.",
+        "Racha Yai, further out, has some of the clearest water around Phuket.",
+        "Water sports on the beach are extra and paid on the spot."]},
+  {id: "city-tour", t: "Phuket City Tour", why: "Temples, the Big Buddha and the colourful old town in one day.",
+    p: ["Big Buddha sits on Nakkerd Hill: 45 metres tall, covered in white Burmese marble, with views over Chalong Bay.",
+        "Wat Chalong is Phuket's most important temple; the tall chedi is said to hold a relic of the Buddha.",
+        "Phuket Old Town has Sino-Portuguese shophouses from the tin-mining boom, street art, cafes and small shops.",
+        "Your ticket shows the time planned for each stop. Keeping to it is how every stop fits into your booked hours."]},
+  {id: "krabi-city", t: "Krabi Town Tour", why: "Riverside town life, temples and Krabi's famous cliffs.",
+    p: ["Wat Kaew Korawaram, a white temple in town; the riverside with the twin limestone hills Khao Khanab Nam; the crab statues of Krabi Town.",
+        "Often combined with the Tiger Cave Temple and a local market.",
+        "Your ticket shows the time planned for each stop."]},
+  {id: "jungle-tour", t: "Krabi Jungle Tour", why: "Forest, a sky-high temple, an emerald pool and a warm waterfall.",
+    p: ["Tiger Cave Temple (Wat Tham Suea): more than 1,200 steep steps to a golden Buddha and a view over all of Krabi. Planned time about 120 minutes.",
+        "Emerald Pool (Sa Morakot) is a natural spring pool in the forest, and the Hot Spring Waterfall has warm water flowing over rock. Lunch is here; planned about 120 minutes.",
+        "Last stop about 60 minutes, then back to the hotel.",
+        "Bring swimwear and a towel, and cover shoulders and knees for the temple."],
+    plan: [["Tiger Cave Temple", "120 min"], ["Emerald Pool / Hot Spring + lunch", "120 min"], ["Last stop", "60 min"]]},
+  {id: "elephant", t: "Elephant Sanctuary", why: "Time with rescued elephants, the kind way.",
+    p: ["No riding: you prepare food, feed the elephants, walk with them and help with their mud spa and shower.",
+        "Expect to get muddy and wet: bring swimwear and a change of clothes."]},
+  {id: "rafting", t: "Rafting & Jungle Adventure", why: "A splashy ride down a forest river.",
+    p: ["Rafting runs about 5 km through the jungle with a guide in every boat. Packages may add a monkey cave temple, a waterfall walk, ATV or elephant time.",
+        "You will get wet: shoes with straps, quick-dry clothes, no valuables."]},
+  {id: "hanuman", t: "Hanuman World & Flying Hanuman", why: "Ziplines and skywalks through the rainforest canopy.",
+    p: ["Trained crews clip you in at every platform, so it's safe for first-timers.",
+        "Wear closed shoes and comfortable clothes; small bags stay in the lockers.",
+        "If your package includes luge rides: the luge is a separate ride, a small cart that rolls down a hillside track on its own weight. You steer and brake with one handlebar."]},
+  {id: "luge", t: "The Luge", why: "A little cart, a winding hill track, and gravity does the rest.",
+    p: ["The luge is a small, low cart with no engine and no fuel. It rolls down a long concrete track on the hill just by its own weight, through bends and dips.",
+        "You control it with one handlebar: pull it back to slow down or stop, push it forward to go. You choose your own speed, so it suits slow and careful riders as well as fast ones.",
+        "The same kind of ride is famous in Singapore (Sentosa) and New Zealand. Before the first ride the staff show you how to steer and brake, and the first run is the gentle one.",
+        "Your ticket has a set number of rides (rounds). After each ride you go back up to the top for the next one.",
+        "Children below the height limit ride together with an adult; the staff measure them at the start. Wear shoes with straps or trainers, tie long hair back, and keep a safe gap to the cart in front."]},
+  {id: "fantasea", t: "Phuket FantaSea", why: "A big evening out: a carnival village, buffet dinner and a grand stage show.",
+    p: ["The theme park in Kamala opens in the late afternoon with shops and games; dinner is a large buffet.",
+        "The show tells Thai legends with acrobatics, effects and a huge cast. Cameras and phones are usually collected before the theatre.",
+        "Doors close at show time, so arrive as planned."]},
+  {id: "carnival", t: "Carnival Magic", why: "A park made of millions of lights, with a parade and a show.",
+    p: ["Come at dusk to see the lights switch on, then the parade and the show.",
+        "Wear comfortable shoes: there is a lot to walk and photograph."]},
+  {id: "simon", t: "Simon Cabaret", why: "Patong's most glamorous show, with dazzling costumes and big songs.",
+    p: ["A famous cabaret with talented ladyboy performers. Photos with the stars after the show usually come with a small tip.",
+        "Seats are reserved for the show time: be at the door early."]},
+  {id: "full-moon", t: "Full Moon Party", why: "One of the world's biggest beach parties, every full moon.",
+    p: ["Held on Haad Rin beach, Koh Phangan: neon paint, many music stages and a crowd from all over the world.",
+        "Carry only what you need, drink water, and stay with your group.",
+        "The boat back leaves at a fixed time: be at the meeting point on time or it leaves without you."]},
+  {id: "khao-sok", t: "Khao Sok & Cheow Lan Lake", why: "One of the oldest rainforests on Earth, around a lake of limestone cliffs.",
+    p: ["Longtail boats cross Cheow Lan Lake between huge karsts, stopping at floating raft houses, caves and jungle walks.",
+        "It's a long day with early pickup: bring swimwear, insect spray and a light jacket for the boat."]},
+  {id: "ang-thong", t: "Ang Thong Marine Park", why: "A national park of 42 islands off Samui.",
+    p: ["Climb to the viewpoint on Koh Wua Talap and see the emerald saltwater lake inside Koh Mae Ko.",
+        "Kayaking and snorkelling are often included. Park fee applies unless included."]},
+  {id: "samui", t: "Koh Samui Island Tour", why: "Temples, rocks with a story and waterfalls around the island.",
+    p: ["The golden Big Buddha (Wat Phra Yai), the funny Grandfather and Grandmother rocks (Hin Ta Hin Yai), Na Muang waterfall and the Lamai viewpoint."]},
+  {id: "airport", t: "Your airport transfer", why: "A calm start and a calm goodbye.",
+    p: ["Arrival: switch on your phone after landing. The airport has free Wi-Fi: connect to the airport's free network and message us that you have landed.",
+        "Need a Thai SIM card? AIS, TrueMove H and dtac have counters in the arrival hall, with tourist packages for data and calls.",
+        "Immigration and bags can take 30 to 60 minutes. We track your flight, so there is no need to rush.",
+        "Where to meet us: Phuket airport, Gate 2 for international arrivals or Gate A for domestic flights (from inside Thailand). Krabi airport, Gate 15 or 16. Samui airport, walk to the far end of the meeting point area.",
+        "There our staff (not the driver) will be holding a name card with your name. Many companies stand there with name cards, so look carefully: yours is there.",
+        "Once you have met our staff, the car comes to pick you up in about 15 to 25 minutes, depending on traffic.",
+        "Departure: we plan pickup with time for traffic and check-in. Please be in the lobby 10 minutes early."]},
+  {id: "kayak", t: "Kayaking in Krabi", why: "Quiet water, green walls of forest and limestone: Krabi at paddle speed.",
+    p: ["Klong Root (Khlong Rut), often sold as \"Jurassic World\" kayaking, is a clear freshwater canal near Ao Luek, fed by springs. You paddle slowly between mangroves and old forest; on a calm day the water is so clear you can see the bottom.",
+        "Ao Thalane is the sea-kayak trip: narrow mangrove channels between tall limestone cliffs, with monkeys and birds along the way. The route depends on the tide, so the guide picks the timing.",
+        "Most trips are a 1 to 2 hour paddle in a two-seat kayak with a guide; no experience is needed. Life jackets are given: please wear them.",
+        "Phones and cameras: use a waterproof pouch or leave them in the vehicle. Expect to get a little wet."]},
+  {id: "road-trip", t: "Phuket - Krabi by road", why: "Sit back, we've got the road.",
+    p: ["Phuket to Krabi is about 2.5 to 3 hours by road over the Sarasin Bridge and through Phang Nga, with a rest stop on the way.",
+        "Let the driver know if you need a stop. Keep your hotel name and phone ready on your phone."]},
+  {id: "tour", t: "Your tour today", why: "A day planned around you.",
+    p: ["Please be in the lobby 10 minutes before pickup and show your ticket to the driver or guide.",
+        "Carry water, sun cream and a little cash for snacks. If anything changes, message us: we are a message away all day."]},
+  {id: "transfer", t: "Your transfer", why: "Sit back, we've got the road.",
+    p: ["Your driver comes to the hotel lobby at the pickup time on your ticket. Please be ready 10 minutes early.",
+        "Let the driver know if you need a stop. Keep your hotel name and phone ready on your phone."]}];
+/* best photo spots for each tour */
+const PHOTO = {
+  luge: ["From the side of the track at a bend, catching a friend as they come round", "A selfie at the start line before your first ride (phones away while riding)"],
+  kayak: ["From the kayak, low to the water, with the mangrove roots and clear water in front", "Looking up at the limestone cliffs from the channel (Ao Thalane)"],
+  "phi-phi": ["Phi Phi viewpoint on Phi Phi Don: the famous shot of the two curved bays", "Maya Bay boardwalk, cliffs on all sides", "Pileh Lagoon from the boat, turquoise water between walls of rock"],
+  "james-bond": ["On the beach at Khao Phing Kan, with Ko Tapu, the needle rock, behind you", "The leaning rock wall on the same island", "Inside a hong from the canoe, looking up at the sky through the cliffs"],
+  "four-islands": ["Walking on the Tup Island sandbar at low tide: it looks like you walk on the sea", "Phra Nang Beach with the cliffs and longtail boats", "Chicken Island from the boat, side-on, so the head shows"],
+  "hong-island": ["The viewpoint at the top of the steps, over the lagoon", "The lagoon entrance from the boat"],
+  "seven-islands": ["Sunset from the boat with the islands in silhouette", "Plankton: a slow video at night, phone in a waterproof pouch"],
+  "coral-island": ["The arrival shot from the speedboat: white sand, clear water", "Underwater with a waterproof pouch while snorkelling"],
+  "city-tour": ["Old Town: Soi Romanee, the colourful little lane of shophouses, and Thalang Road", "Old Town street-art murals on the side walls", "Big Buddha with Chalong Bay behind it", "Karon Viewpoint: three bays in one frame", "The tall chedi of Wat Chalong in the afternoon light"],
+  "krabi-city": ["The black crab statues in Krabi Town", "Khao Khanab Nam twin hills from the riverside", "The white Wat Kaew against the blue sky"],
+  "jungle-tour": ["The golden Buddha and the view at the top of Tiger Cave Temple", "Emerald Pool from the wooden walkway, early before the crowds", "Sitting in the warm cascades of the Hot Spring Waterfall"],
+  "elephant": ["The mud spa moment: big smiles, muddy hands", "Feeding time, from the side, with the elephant's trunk reaching"],
+  "rafting": ["The crew usually takes action photos on the river: ask about them at the end"],
+  "hanuman": ["Staff take zipline action shots you can buy; for your own, film the friend ahead of you"],
+  "fantasea": ["The glowing entrance and carnival village at dusk (cameras stay outside the theatre)"],
+  "carnival": ["The light tunnels and the lantern lake after dark"],
+  "simon": ["With the performers outside after the show (a small tip is customary)"],
+  "full-moon": ["Neon paint and the beach before sunset, while there is still light"],
+  "khao-sok": ["The longtail between the karsts on Cheow Lan Lake", "A floating raft house with the cliffs behind"],
+  "ang-thong": ["The viewpoint on Koh Wua Talap over the islands", "The emerald lake inside Koh Mae Ko"],
+  "samui": ["The golden Big Buddha from the bottom of the stairs", "Lamai Viewpoint over the coast"]};
+/* stop-by-stop notes for tours whose stops differ booking to booking; the ticket QR lists the guest's own stops (#city-tour--bb-ch-ot) */
+const STOPS = {
+  bb: {t: "Big Buddha", p: "Big Buddha sits on Nakkerd Hill: 45 metres tall, covered in white Burmese marble, with views over Chalong Bay.", ph: "Big Buddha with Chalong Bay behind it"},
+  ch: {t: "Wat Chalong", p: "Wat Chalong is Phuket's most important temple; the tall chedi is said to hold a relic of the Buddha.", ph: "The tall chedi of Wat Chalong in the afternoon light"},
+  ot: {t: "Old Town", p: "Phuket Old Town has Sino-Portuguese shophouses from the tin-mining boom, street art, cafes and small shops.", ph: "Soi Romanee, the colourful little lane of shophouses, and the street-art murals"},
+  kv: {t: "Karon Viewpoint", p: "Karon Viewpoint looks over three bays at once: Kata Noi, Kata and Karon.", ph: "Karon Viewpoint: three bays in one frame"},
+  pc: {t: "Promthep Cape", p: "Promthep Cape is Phuket's southern tip, famous for its sunset.", ph: "Promthep Cape at sunset"},
+  tk: {t: "Tiger park", p: "At the tiger park you can see and photograph the tigers with the keepers; tickets are bought there unless included.", ph: ""},
+  cn: {t: "Cashew nut factory", p: "A short stop to see how cashews are roasted, with tasting.", ph: ""},
+  tc: {t: "Tiger Cave Temple", p: "Tiger Cave Temple (Wat Tham Suea): more than 1,200 steep steps to a golden Buddha and a view over all of Krabi.", ph: "The golden Buddha and the view at the top of Tiger Cave Temple"},
+  ep: {t: "Emerald Pool", p: "Emerald Pool (Sa Morakot) is a natural spring pool in the forest.", ph: "Emerald Pool from the wooden walkway, early before the crowds"},
+  hs: {t: "Hot Spring Waterfall", p: "The Hot Spring Waterfall has warm water flowing over rock: sit in the little pools.", ph: "Sitting in the warm cascades of the Hot Spring Waterfall"},
+  bp: {t: "Blue Pool", p: "The Blue Pool is a small spring of clear blue water next to the Emerald Pool trail.", ph: ""},
+  wk: {t: "Wat Kaew", p: "Wat Kaew Korawaram is the white temple in Krabi Town.", ph: "The white Wat Kaew against the blue sky"},
+  kt: {t: "Krabi Town", p: "Krabi Town: the riverside, the twin limestone hills Khao Khanab Nam and the crab statues.", ph: "The black crab statues and Khao Khanab Nam from the riverside"}};
+const STOP_TOURS = {"city-tour": ["bb", "ch", "ot"], "krabi-city": ["wk", "kt"], "jungle-tour": ["tc", "ep", "hs"]};
+function withStops(b, codes){
+  if (!STOP_TOURS[b.id]) return b;
+  const list = (codes.length ? codes : STOP_TOURS[b.id]).filter(c => STOPS[c]);
+  const tail = b.id === "jungle-tour" ? ["Bring swimwear and a towel, and cover shoulders and knees for the temple."] : ["Your ticket shows the time planned for each stop. Keeping to it is how every stop fits into your booked hours."];
+  return {...b, why: "Your stops: " + list.map(c => STOPS[c].t).join(", ") + ".", p: [...list.map(c => STOPS[c].p), ...tail], photo: list.map(c => STOPS[c].ph).filter(Boolean), plan: null};
+}
+const brief = (b, open) => { const d = document.createElement("details"); d.className = "brief"; d.id = "b-" + b.id; if (open) d.open = true;
+  const s = document.createElement("summary"); s.textContent = b.t; d.append(s);
+  const body = document.createElement("div"); body.className = "bb";
+  const w = document.createElement("p"); w.className = "why"; w.textContent = b.why; body.append(w);
+  for (const x of b.p){ const q = document.createElement("p"); q.textContent = x; body.append(q); }
+  if (b.plan){ const ul = document.createElement("ul"); ul.className = "plan"; for (const [a, m] of b.plan){ const li = document.createElement("li"); const x1 = document.createElement("span"), x2 = document.createElement("span"); x1.textContent = a; x2.textContent = m; li.append(x1, x2); ul.append(li); } body.append(ul); }
+  const shotsFor = b.photo || PHOTO[b.id];
+  if (shotsFor && shotsFor.length){ const h3 = document.createElement("p"); h3.className = "ph"; h3.textContent = "Best photo spots"; body.append(h3);
+    const ul = document.createElement("ul"); ul.className = "shots"; for (const x of shotsFor){ const li = document.createElement("li"); li.textContent = x; ul.append(li); } body.append(ul); }
+  d.append(body); return d; };
+/* only the guest's own tour is shown (the QR says which), so nobody reads about places that are not on their trip */
+function showMine(){
+  const parts = (location.hash || "").slice(1).split("--"), id = parts[0], area = (parts.find(x => x.startsWith("at-")) || "").slice(3),
+    st = parts.slice(1).find(x => !x.startsWith("at-")) || "", b0 = BRIEFS.find(x => x.id === id), box = document.getElementById("mine");
+  showNear(area);
+  const b = b0 && withStops(b0, String(st || "").split("-").filter(Boolean));
+  box.hidden = !b; document.getElementById("mineBody").replaceChildren(...(b ? [brief(b, true)] : []));
+}
+
+
+/* food guide: dishes worth trying, how to ask, and what is good near the guest's hotel area (#…--at-patong) */
+const DISHES = {
+  veg: [["Pad Thai Jay", "ผัดไทยเจ", "Stir-fried rice noodles with tofu, peanuts and lime. Ask for no egg and no fish sauce if you are strict veg."],
+    ["Green curry with tofu", "แกงเขียวหวานเต้าหู้", "Coconut green curry with Thai basil. Mild to medium spicy."],
+    ["Som tam jay", "ส้มตำเจ", "Green papaya salad without fish sauce or dried shrimp. Fresh and tangy."],
+    ["Pak boong fai daeng", "ผักบุ้งไฟแดง", "Morning glory stir-fried with garlic and chilli. Ask for soy sauce instead of oyster sauce."],
+    ["Pineapple fried rice", "ข้าวผัดสับปะรด", "Fried rice with pineapple, cashews and raisins, often served in the pineapple."],
+    ["Massaman curry with potato", "แกงมัสมั่นมันฝรั่ง", "Rich, sweet and mild, with a Persian-Indian touch. Great with rice or roti."],
+    ["Mango sticky rice", "ข้าวเหนียวมะม่วง", "Sweet sticky rice, coconut cream and ripe mango. The must-have dessert."],
+    ["Roti with banana", "โรตีกล้วย", "Crispy pan-fried roti with banana and condensed milk, from street carts in the evening."]],
+  non: [["Tom yum goong", "ต้มยำกุ้ง", "Hot and sour prawn soup with lemongrass and lime. Thailand's most famous soup."],
+    ["Pad kra pao gai", "ผัดกะเพราไก่", "Chicken stir-fried with holy basil and chilli, with a fried egg on rice. The Thai everyday favourite."],
+    ["Massaman curry with chicken", "แกงมัสมั่นไก่", "Mild, rich curry with potatoes and peanuts. Good first curry for kids."],
+    ["Gai yang & sticky rice", "ไก่ย่างข้าวเหนียว", "Grilled marinated chicken with sticky rice and spicy dip."],
+    ["Moo ping", "หมูปิ้ง", "Grilled pork skewers, a morning street snack."],
+    ["Satay", "สะเต๊ะ", "Grilled chicken skewers with peanut sauce."],
+    ["Phuket Hokkien mee", "หมี่ฮกเกี้ยน", "Phuket's own yellow noodles with seafood and pork, best in Phuket Town."],
+    ["Grilled seafood", "อาหารทะเลเผา", "Choose your fish or prawns by weight at a seafood place. Ask the price per kilo first."]],
+  say: [["Mai phet", "ไม่เผ็ด", "Not spicy."], ["Phet nit noi", "เผ็ดนิดหน่อย", "A little spicy."],
+    ["Mang sa wi rat", "มังสวิรัติ", "Vegetarian."], ["Gin jay", "กินเจ", "Strict vegan (Thai 'jay' food also leaves out garlic and onion)."],
+    ["Mai sai nam pla", "ไม่ใส่น้ำปลา", "No fish sauce."], ["Mai sai kai", "ไม่ใส่ไข่", "No egg."],
+    ["Nam plao", "น้ำเปล่า", "Plain water."], ["Check bin", "เช็คบิล", "The bill, please."], ["Khob khun ka / krap", "ขอบคุณค่ะ / ครับ", "Thank you."]]};
+const AREAS = {
+  patong: {t: "Around Patong", recs: [["Kaab Gluay", "Thai", "฿", "A local favourite on Rat-U-Thit Road for decades: proper Thai food at fair prices."],
+      ["No. 6 Restaurant", "Thai", "฿", "Cheap and always busy; come early to skip the queue."],
+      ["Grand Majlis", "Indian", "฿฿", "A team favourite on Rat-U-Thit Road: generous portions, good for families and groups."],
+      ["Shree Hare Krishna", "Pure vegetarian Indian", "฿", "The vegetarian dining room of Punjabi Resto Bar."],
+      ["Tambu", "Indian fine dining", "฿฿฿", "Michelin-listed rooftop at Avista Hideaway. A tasting menu for a once-in-a-trip night; book ahead.", "special"]],
+    p: [
+    "Banzaan Market behind Jungceylon has cheap, fresh Thai food upstairs; Malin Plaza night market near the beach is good for snacks and seafood.",
+    "Bangla Road is loud and fun after 9 PM; restaurant prices on the beach road are higher than one street back."]},
+  "kata-karon": {t: "Around Kata & Karon", p: ["Karon Temple market (Tuesday and Friday evenings) has street food and cheap clothes.", "Small family Thai restaurants one street behind the beach are better value than the beachfront."]},
+  "phuket-town": {t: "Around Phuket Town", recs: [["Mee Ton Poe", "Phuket Hokkien noodles", "฿", "Serving Hokkien mee since 1946, near the Surin clock tower circle."],
+      ["Boonrat dim sum", "Morning dim sum", "฿", "Local breakfast since 1917 on Bangkok Road; go early, around 6 to 9 AM."],
+      ["Lock Tien food court", "Local dishes", "฿", "Old food court on Yaowarat Road with many small stalls."],
+      ["One Chun", "Phuket home cooking", "฿฿", "Michelin Bib Gourmand: great food at a fair price, retro Old Town decor."],
+      ["Raya", "Phuket Thai", "฿฿", "An old Thai house kept as it always was; famous for its crab curry."],
+      ["Blue Elephant", "Thai, royal cuisine", "฿฿฿", "Michelin-listed, in a grand old governor's mansion.", "special"]],
+    p: ["Try Hokkien mee, moo hong (braised pork belly) and dim sum breakfast in the Old Town.", "Sunday evening walking street (Lard Yai) on Thalang Road and the big weekend market on Saturday and Sunday evenings."]},
+  "north-phuket": {t: "Around Kamala, Surin & Bang Tao", p: ["Quieter beaches with good seafood places on the sand at sunset.", "Many resorts here are far from town: Grab or Bolt is the easiest way to go out for dinner."]},
+  "south-phuket": {t: "Around Chalong & Rawai", p: ["Rawai seafood market: buy fresh seafood and have a restaurant next door cook it for a small fee.", "Promthep Cape for sunset is close by."]},
+  aonang: {t: "Around Ao Nang", recs: [["Ao Nang Food Centre", "Thai", "฿", "On the main street: cheap, quick and tasty."],
+      ["888 Ao Nang", "Thai", "฿", "Friendly family place, a little away from the busy strip."],
+      ["D&E's Jungle Kitchen", "Thai home cooking", "฿", "Authentic and good value."],
+      ["Govinda's", "Pure vegetarian Indian", "฿", "Simple and loved by vegetarian guests."],
+      ["Ruen Mai", "Southern Thai", "฿฿", "Often called the best Thai restaurant around Krabi: seafood in a garden setting."],
+      ["Lae Lay Grill", "Thai & seafood, sea view", "฿฿฿", "Hillside sea views for a sunset dinner.", "special"]],
+    p: [
+    "Ao Nang night market and the food stalls along the main road are good value for Thai dishes and fresh fruit shakes.",
+    "Longtail boats to Railay leave from the beach; the fare is fixed and shown at the ticket counter."]},
+  railay: {t: "Around Railay", p: ["Railay can only be reached by boat, so food costs a bit more. Walking Street between the beaches has the most choice.", "Govinda's at the Beach serves vegetarian food."]},
+  "krabi-town": {t: "Around Krabi Town", p: ["Friday to Sunday evening walking street in Krabi Town: local food, music and crafts.", "Chao Fah night market by the river for cheap Thai dishes and seafood."]},
+  samui: {t: "Around Koh Samui", p: ["Fisherman's Village in Bophut has a Friday evening walking street.", "Chaweng and Lamai have many Indian restaurants; ask our team for one close to your hotel."]}};
+function showDishes(k){ for (const x of ["veg", "non", "say"]) document.getElementById("ft-" + x).setAttribute("aria-pressed", String(x === k));
+  document.getElementById("dishes").replaceChildren(...DISHES[k].map(([n, th, d]) => { const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = n;
+    const s = document.createElement("span"); s.className = "th"; s.textContent = th; const dd = document.createElement("span"); dd.textContent = d; li.append(b, s, dd); return li; })); }
+for (const k of ["veg", "non", "say"]) document.getElementById("ft-" + k).addEventListener("click", () => showDishes(k));
+showDishes("veg");
+/* everyday Thai: words to say, the Thai script, what it means; ▶ reads it aloud when the phone has a Thai voice */
+const WORDS = {
+  hello: [["Sawasdee ka / krap", "สวัสดีค่ะ / ครับ", "Hello, and also goodbye. Say it with a small wai: palms together, a little bow."],
+    ["Khob khun ka / krap", "ขอบคุณค่ะ / ครับ", "Thank you."], ["Sabai dee mai?", "สบายดีไหม", "How are you?"], ["Sabai dee", "สบายดี", "I'm fine."],
+    ["Mai pen rai", "ไม่เป็นไร", "No problem, never mind: the most Thai phrase there is."], ["Khor thot", "ขอโทษ", "Sorry, excuse me."],
+    ["Chai / Mai chai", "ใช่ / ไม่ใช่", "Yes / no."], ["Aroi mak", "อร่อยมาก", "Very delicious: the cook will love you."],
+    ["Suay mak", "สวยมาก", "Very beautiful."], ["Chok dee", "โชคดี", "Good luck, take care."]],
+  shop: [["Tao rai?", "เท่าไหร่", "How much?"], ["Paeng pai", "แพงไป", "Too expensive (with a smile)."],
+    ["Lot noi dai mai?", "ลดหน่อยได้ไหม", "Can you give a small discount?"], ["Ao an nee", "เอาอันนี้", "I'll take this one."],
+    ["Mai ao, khob khun", "ไม่เอา ขอบคุณ", "No thanks."], ["Mee … mai?", "มี...ไหม", "Do you have …?"], ["Check bin", "เช็คบิล", "The bill, please."]],
+  go: [["Hong nam yoo tee nai?", "ห้องน้ำอยู่ที่ไหน", "Where is the toilet?"], ["Pai …", "ไป...", "Go to … (say the place)."],
+    ["Yut tee nee", "หยุดที่นี่", "Stop here."], ["Leo sai / Leo kwa", "เลี้ยวซ้าย / เลี้ยวขวา", "Turn left / turn right."],
+    ["Trong pai", "ตรงไป", "Go straight."], ["Cha cha noi", "ช้าๆ หน่อย", "A bit slower, please."], ["Chuay duay!", "ช่วยด้วย", "Help!"]],
+  num: [["Nueng · Song · Sam", "หนึ่ง · สอง · สาม", "1 · 2 · 3"], ["See · Ha · Hok", "สี่ · ห้า · หก", "4 · 5 · 6"],
+    ["Jet · Paet · Gao", "เจ็ด · แปด · เก้า", "7 · 8 · 9"], ["Sip", "สิบ", "10"], ["Yee sip", "ยี่สิบ", "20 (a special word, not 'song sip')"],
+    ["Roi", "ร้อย", "100. Neung roi baht = 100 baht."], ["Pan", "พัน", "1,000."]]};
+/* reading aloud: the phone's own Thai voice. Browsers drop a new utterance if it is queued straight after cancel(),
+   and some phones only list their voices a moment after load, so: keep the utterance alive, wait a beat after a
+   cancel, pick a Thai voice by hand, and if the phone has none, read the English spelling instead (and say so). */
+let thVoice = null, sayBusy = null;
+function pickVoice(){ try { const vs = speechSynthesis.getVoices(); thVoice = vs.find(v => /^th(-|_|$)/i.test(v.lang)) || null; } catch {} }
+const canSay = (() => { try { return "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function"; } catch { return false; } })();
+if (canSay){ pickVoice(); try { speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch {} }
+function sayThai(th, roman, btn){
+  if (!canSay) return;
+  if (!thVoice) pickVoice();
+  const go = () => {
+    const u = new SpeechSynthesisUtterance(thVoice ? th : roman);
+    if (thVoice){ u.voice = thVoice; u.lang = thVoice.lang; } else u.lang = "en-US";
+    u.rate = 0.8; window.__say = u; // a live reference, or some browsers stop mid-word
+    const done = () => { if (sayBusy === btn){ btn.textContent = "▶"; sayBusy = null; } };
+    u.onend = done; u.onerror = done;
+    if (sayBusy && sayBusy !== btn) sayBusy.textContent = "▶";
+    sayBusy = btn; btn.textContent = "♪";
+    try { speechSynthesis.resume(); } catch {}
+    speechSynthesis.speak(u);
+    setTimeout(done, 6000);
+  };
+  try {
+    if (speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(go, 150); } else go();
+  } catch {}
+  const note = document.getElementById("sayNote");
+  if (note) note.hidden = !!thVoice;
+}
+function showWords(k){ for (const x of Object.keys(WORDS)) document.getElementById("wt-" + x).setAttribute("aria-pressed", String(x === k));
+  document.getElementById("words").replaceChildren(...WORDS[k].map(([n, th, d]) => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = n;
+    if (canSay){ const btn = document.createElement("button"); btn.type = "button"; btn.className = "say"; btn.textContent = "▶"; btn.setAttribute("aria-label", "Hear " + n); btn.addEventListener("click", () => sayThai(th.split(" / ")[0].replace(/ · /g, " ").replace(/\.\.\./g, " "), n.split(" / ")[0].replace(/ · /g, ", ").replace(/…/g, ""), btn)); b.append(" ", btn); }
+    const s = document.createElement("span"); s.className = "th"; s.textContent = th; const dd = document.createElement("span"); dd.textContent = d; li.append(b, s, dd); return li; })); }
+for (const k of Object.keys(WORDS)) document.getElementById("wt-" + k).addEventListener("click", () => showWords(k));
+showWords("hello");
+function showNear(area){ const a = AREAS[area], box = document.getElementById("near"); box.hidden = !a; if (!a) return;
+  const h = document.createElement("h3"); h.textContent = a.t; const kids = [h];
+  const list = (title, rows) => { if (!rows.length) return; const sub = document.createElement("p"); sub.className = "ph"; sub.textContent = title; kids.push(sub);
+    const ul = document.createElement("ul"); ul.className = "dishes";
+    for (const [n, kind, price, note] of rows){ const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = n + "  ·  " + price;
+      const s = document.createElement("span"); s.className = "th"; s.textContent = kind; const d = document.createElement("span"); d.textContent = note; li.append(b, s, d); ul.append(li); }
+    kids.push(ul); };
+  list("Everyday favourites, good value", (a.recs || []).filter(r => r[4] !== "special"));
+  list("For a special night (pricier)", (a.recs || []).filter(r => r[4] === "special"));
+  for (const x of a.p){ const q = document.createElement("p"); q.textContent = x; kids.push(q); }
+  const foot = document.createElement("p"); foot.className = "note"; foot.textContent = "฿ simple · ฿฿ mid-range · ฿฿฿ special night. If your trip includes buffet meals, the restaurant is on your meal ticket.";
+  kids.push(foot); box.replaceChildren(...kids); }
+
+/* tabs */
+const tabs = {catch: "g-catch", mem: "g-mem", breath: "g-breath"};
+for (const k of Object.keys(tabs)) document.getElementById("t-" + k).addEventListener("click", () => {
+  for (const j of Object.keys(tabs)){ document.getElementById(tabs[j]).hidden = j !== k; document.getElementById("t-" + j).setAttribute("aria-pressed", String(j === k)); }
+  if (k !== "catch") stopCatch(); });
+
+/* game 1: catch the coconuts */
+const cv = document.getElementById("cv"), c = cv.getContext("2d"), W = cv.width, Hh = cv.height;
+let st = {run: false, x: W / 2, items: [], score: 0, t: 0, end: 0, raf: 0, last: 0};
+const ls = (k, v) => { try { if (v === undefined) return +localStorage.getItem(k) || 0; localStorage.setItem(k, String(v)); } catch { return 0; } };
+let best = ls("wyw-best"); document.getElementById("best").textContent = "best " + best;
+function scene(){
+  const g = c.createLinearGradient(0, 0, 0, Hh); g.addColorStop(0, "#ffd39a"); g.addColorStop(.55, "#9fe3f0"); g.addColorStop(1, "#3e8fb0"); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+  c.fillStyle = "#ffe4b8"; c.beginPath(); c.moveTo(0, Hh); c.lineTo(0, Hh - 40); c.quadraticCurveTo(W / 2, Hh - 70, W, Hh - 40); c.lineTo(W, Hh); c.fill();
+  c.strokeStyle = "#2f6b4f"; c.lineWidth = 10; c.lineCap = "round"; c.beginPath(); c.moveTo(30, Hh - 40); c.quadraticCurveTo(50, 140, 90, 40); c.stroke();
+  c.fillStyle = "#2f7a52"; for (let i = 0; i < 6; i++){ const a = -Math.PI + i * .55; c.beginPath(); c.ellipse(90 + Math.cos(a) * 55, 40 + Math.sin(a) * 18 + 20, 60, 12, a, 0, 7); c.fill(); }
+}
+function draw(){
+  scene();
+  for (const it of st.items){ c.save(); c.translate(it.x, it.y); c.rotate(it.r);
+    if (it.k === "c"){ c.fillStyle = "#6b4a2b"; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fill(); c.fillStyle = "#3b2a1a"; [[-5,-4],[5,-4],[0,5]].forEach(([a,b]) => { c.beginPath(); c.arc(a, b, 2.6, 0, 7); c.fill(); }); }
+    else { c.fillStyle = "#ffd447"; c.beginPath(); c.ellipse(0, 0, 18, 9, 0, 0, 7); c.fill(); c.fillStyle = "#3ddc97"; c.fillRect(14, -3, 7, 6); }
+    c.restore(); }
+  c.fillStyle = "#c98a4b"; c.beginPath(); c.moveTo(st.x - 48, Hh - 70); c.lineTo(st.x + 48, Hh - 70); c.lineTo(st.x + 36, Hh - 38); c.lineTo(st.x - 36, Hh - 38); c.closePath(); c.fill();
+  c.strokeStyle = "#8a5a2b"; c.lineWidth = 3; for (let i = -2; i <= 2; i++){ c.beginPath(); c.moveTo(st.x + i * 18, Hh - 70); c.lineTo(st.x + i * 14, Hh - 38); c.stroke(); }
+  if (!st.run){ c.fillStyle = "rgba(29,22,49,.55)"; c.fillRect(0, 0, W, Hh); c.fillStyle = "#fff"; c.textAlign = "center";
+    c.font = "800 30px 'Bricolage Grotesque', system-ui"; c.fillText(st.end ? "time! " + st.score + " coconuts" : "catch the coconuts", W / 2, Hh / 2 - 8);
+    c.font = "500 17px 'Bricolage Grotesque', system-ui"; c.fillText(st.end ? (st.score >= best ? "a new best ✦" : "press Play to go again") : "move the basket · 30 seconds · bananas are bonus", W / 2, Hh / 2 + 24); c.textAlign = "left"; }
+  else { c.fillStyle = "#1d1631"; c.font = "700 18px 'JetBrains Mono', monospace"; c.fillText(Math.max(0, Math.ceil((st.end - performance.now()) / 1000)) + "s", W - 52, 30); }
+}
+function tick(ts){
+  const dt = Math.min(40, ts - (st.last || ts)); st.last = ts;
+  if (st.run){
+    st.t += dt; if (st.t > 520){ st.t = 0; st.items.push({x: 30 + Math.random() * (W - 60), y: -20, v: 2.2 + Math.random() * 1.8 + st.score * .03, r: 0, k: Math.random() < .18 ? "b" : "c"}); }
+    for (const it of st.items){ it.y += it.v * dt / 16; it.r += .05; }
+    st.items = st.items.filter(it => { if (it.y > Hh - 80 && it.y < Hh - 40 && Math.abs(it.x - st.x) < 50){ st.score += it.k === "b" ? 3 : 1; document.getElementById("score").textContent = "score " + st.score; return false; } return it.y < Hh + 30; });
+    if (ts >= st.end){ st.run = false; st.end = 1; if (st.score > best){ best = st.score; ls("wyw-best", best); document.getElementById("best").textContent = "best " + best; } }
+  }
+  draw(); if (st.run) st.raf = requestAnimationFrame(tick);
+}
+function startCatch(){ st = {run: true, x: W / 2, items: [], score: 0, t: 0, end: performance.now() + 30000, raf: 0, last: 0}; document.getElementById("score").textContent = "score 0"; cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(tick); }
+function stopCatch(){ st.run = false; cancelAnimationFrame(st.raf); draw(); }
+const move = ev => { const r = cv.getBoundingClientRect(), p = ev.touches ? ev.touches[0] : ev; st.x = Math.max(48, Math.min(W - 48, (p.clientX - r.left) / r.width * W)); if (!st.run) draw(); };
+cv.addEventListener("pointermove", move); cv.addEventListener("pointerdown", move); cv.addEventListener("touchmove", e => { e.preventDefault(); move(e); }, {passive: false});
+document.addEventListener("keydown", e => { if (document.getElementById("g-catch").hidden) return; if (e.key === "ArrowLeft") st.x = Math.max(48, st.x - 30); if (e.key === "ArrowRight") st.x = Math.min(W - 48, st.x + 30); });
+document.getElementById("go").addEventListener("click", startCatch);
+document.fonts && document.fonts.ready.then(draw); draw();
+
+/* game 2: fruit pairs */
+const FRUIT = ["🥭", "🍍", "🥥", "🍉", "🍌", "🌶️"];
+let open = [], moves = 0, lock = false;
+function deal(){
+  const deck = [...FRUIT, ...FRUIT].map(f => ({f, k: Math.random()})).sort((a, b) => a.k - b.k);
+  const box = document.getElementById("mem"); box.replaceChildren(); open = []; moves = 0; document.getElementById("moves").textContent = "moves 0";
+  deck.forEach((d, i) => { const b = document.createElement("button"); b.id = "card-" + i; b.textContent = d.f; b.setAttribute("aria-label", "hidden card"); b.dataset.f = d.f;
+    b.addEventListener("click", () => flip(b)); box.append(b); });
+}
+function flip(b){
+  if (lock || b.classList.contains("open") || b.classList.contains("done")) return;
+  b.classList.add("open"); b.setAttribute("aria-label", b.dataset.f); open.push(b);
+  if (open.length === 2){ moves++; document.getElementById("moves").textContent = "moves " + moves;
+    const [x, y] = open;
+    if (x.dataset.f === y.dataset.f){ x.classList.add("done"); y.classList.add("done"); open = [];
+      if ([...document.querySelectorAll("#mem button")].every(n => n.classList.contains("done"))) document.getElementById("moves").textContent = "all pairs in " + moves + " moves ✦"; }
+    else { lock = true; setTimeout(() => { for (const n of open){ n.classList.remove("open"); n.setAttribute("aria-label", "hidden card"); } open = []; lock = false; }, 800); } }
+}
+document.getElementById("again").addEventListener("click", deal); deal();
+
+/* breathe */
+let bt = 0;
+document.getElementById("bgo").addEventListener("click", e => {
+  const orb = document.getElementById("orb"), btn = e.currentTarget;
+  if (bt){ clearInterval(bt); bt = 0; orb.classList.remove("in"); orb.textContent = "BREATHE"; btn.textContent = "Start"; return; }
+  let n = 0; btn.textContent = "Stop";
+  const step = () => { const inhale = n % 2 === 0; orb.classList.toggle("in", inhale); orb.textContent = inhale ? "IN" : "OUT"; n++;
+    if (n > 15){ clearInterval(bt); bt = 0; orb.classList.remove("in"); orb.textContent = "LOVELY ✦"; btn.textContent = "Again"; } };
+  step(); bt = setInterval(step, 4000);
+});
+
+showMine(); window.addEventListener("hashchange", showMine);
+</script>
+
+</body></html>
