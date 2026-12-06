@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><style>body{margin:0}img{max-width:100%}</style>
+<title>Kanom Agent Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,600&display=swap">
+<style>
+/* Layout: navy brand band with logo + tabs, then one working column (max 1120px); builder is a two-pane tool that stacks on phones. */
+:root{
+  --band:#1b1f4b; --band-ink:#ffffff; --band-muted:#b9bbe0;
+  --bg:#f5f4fa; --surface:#ffffff; --surface-2:#eeedf6;
+  --ink:#191b36; --muted:#5b5e80; --line:#e0dfec;
+  --accent:#d81b6f; --accent-ink:#ffffff; --accent-soft:#fde6f0;
+  --mint:#2f9a7d; --mint-soft:#dff3ec;
+  --warn:#b45309; --warn-soft:#fdf0dc;
+  --display:"Bricolage Grotesque","Avenir Next","Helvetica Neue",Arial,sans-serif;
+  --body:"Figtree","Avenir Next","Helvetica Neue",Arial,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --band:#13163a; --band-ink:#ffffff; --band-muted:#a9abd6;
+  --bg:#0e1029; --surface:#171a3b; --surface-2:#1f2348;
+  --ink:#ecebf8; --muted:#a4a6c8; --line:#2c3060;
+  --accent:#ff5c9f; --accent-ink:#1b1f4b; --accent-soft:#3a1a3a;
+  --mint:#7fd6bb; --mint-soft:#143b38;
+  --warn:#f5b45a; --warn-soft:#3a2a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --band:#13163a; --band-ink:#ffffff; --band-muted:#a9abd6;
+  --bg:#0e1029; --surface:#171a3b; --surface-2:#1f2348;
+  --ink:#ecebf8; --muted:#a4a6c8; --line:#2c3060;
+  --accent:#ff5c9f; --accent-ink:#1b1f4b; --accent-soft:#3a1a3a;
+  --mint:#7fd6bb; --mint-soft:#143b38;
+  --warn:#f5b45a; --warn-soft:#3a2a12; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* band */
+.band{background:var(--band);color:var(--band-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.band .wrap{padding-block:22px 0;display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand svg{width:46px;height:46px;flex:none}
+.brand .co{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.2px}
+.brand .co small{display:block;font-family:var(--body);font-weight:600;font-size:11px;letter-spacing:3px;color:var(--band-muted);text-transform:uppercase}
+.for{margin-left:auto;font-size:12px;color:var(--band-muted);text-align:right;line-height:1.4}
+.for b{display:block;color:var(--band-ink);font-size:13px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs a{color:var(--band-muted);text-decoration:none;padding:10px 14px 12px;font-weight:600;border-radius:10px 10px 0 0;white-space:nowrap}
+.tabs a[aria-current="page"]{background:var(--bg);color:var(--ink)}
+.tabs a:hover{color:var(--band-ink)}
+.tabs a[aria-current="page"]:hover{color:var(--ink)}
+
+main .wrap{padding-block:28px 64px}
+.view{display:flex;flex-direction:column;gap:28px}
+.eyebrow{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.lede{color:var(--muted);max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+
+/* about */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lede{margin-top:12px;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-family:var(--display);font-size:26px;font-weight:800}
+.stat span{font-size:12px;color:var(--muted)}
+.road{border-radius:16px;overflow:hidden;background:var(--band);aspect-ratio:4/3;max-width:100%}
+.road canvas{width:100%;height:100%;display:block}
+.news{background:var(--band);color:var(--band-ink);border-radius:16px;padding:26px;display:grid;grid-template-columns:1fr 1.4fr;gap:26px}
+.news .eyebrow{color:#ff8fbf}
+.news h2{font-size:clamp(24px,3.4vw,34px);margin-top:8px}
+.news p.lede{color:var(--band-muted);margin-top:10px}
+.auto{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auto div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px}
+.auto b{display:block;font-size:14px}
+.auto span{font-size:13px;color:var(--band-muted)}
+.human{grid-column:1/-1;font-size:13px;color:var(--band-muted);border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+.human b{color:#9ff0d6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.letter{display:flex;flex-direction:column;gap:12px}
+.letter h2{font-size:24px}
+.sig{font-family:var(--display);font-weight:700;font-size:18px;margin-top:6px}
+.sig small{display:block;font-family:var(--body);font-size:13px;color:var(--muted);font-weight:500}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.why .card h3{font-size:17px;margin-bottom:6px}
+.why .card p{color:var(--muted);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.flow div{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;color:var(--muted)}
+.flow div::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;margin-bottom:8px}
+.flow b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.mp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mp div{border-top:3px solid var(--mint);background:var(--surface);border-radius:0 0 10px 10px;padding:12px;font-size:13px;color:var(--muted)}
+.mp b{display:block;color:var(--ink);font-size:14px}
+.sec-h{display:flex;flex-direction:column;gap:6px}
+.sec-h h2{font-size:26px}
+.contact{display:flex;flex-wrap:wrap;gap:10px}
+.chipline{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;user-select:all}
+.chipline span{color:var(--muted);font-size:12px;user-select:none}
+
+/* rates */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:10px;z-index:5}
+.search{flex:1 1 240px;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.peak{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:12px 16px;font-size:14px}
+.peak b{color:inherit}
+.peak.season{background:var(--mint-soft);color:var(--mint)}
+.sect{display:flex;flex-direction:column;gap:8px}
+.sect-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sect-h h3{font-size:19px}
+.tag{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.tag.join{background:var(--mint-soft);color:var(--mint)}
+.sect-h .note{font-size:13px;color:var(--muted);flex-basis:100%}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:right;font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.p{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+td .rm{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.kgm{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1px;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.add{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:0 0 0 8px;font-size:13px;white-space:nowrap}
+.empty{color:var(--muted);padding:30px;text-align:center}
+
+/* builder */
+.bgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.setup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-size:12px;color:var(--muted);font-weight:600}
+.fld input,.fld select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.preset{border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer;text-align:left}
+.preset small{display:block;font-weight:500;color:var(--muted)}
+.days{display:flex;flex-direction:column;gap:12px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.day-h{display:flex;align-items:center;gap:10px}
+.day-h b{font-family:var(--display);font-size:17px}
+.day-h span{color:var(--muted);font-size:13px}
+.day-h .x{margin-left:auto}
+.pk{font-size:11px;font-weight:700;background:var(--warn-soft);color:var(--warn);border-radius:5px;padding:2px 7px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.item .nm{font-weight:600;font-size:14px}
+.item .meta{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:3px}
+.item .meta select{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:2px 6px;font-size:12px}
+.item .meta label{display:inline-flex;gap:4px;align-items:center}
+.item .amt{font-weight:700;text-align:right;white-space:nowrap}
+.x{border:0;background:var(--surface-2);border-radius:8px;width:28px;height:28px;cursor:pointer;color:var(--muted)}
+.picker{position:relative}
+.picker input{border:1px dashed var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;width:100%}
+.res{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(10,12,40,.18);max-height:300px;overflow:auto;z-index:20}
+.res button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:9px 12px;cursor:pointer;font-size:13px}
+.res button:hover,.res button:focus{background:var(--surface-2)}
+.res button span{color:var(--muted);white-space:nowrap}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--surface-2)}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:14px}
+.tot{background:var(--band);color:var(--band-ink);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.tot .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--band-muted)}
+.tot .row b{color:var(--band-ink);font-variant-numeric:tabular-nums}
+.tot .big{font-family:var(--display);font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tot .big small{font-family:var(--body);font-size:13px;font-weight:500;color:var(--band-muted);display:block;margin-top:6px}
+.tot .profit b{color:#9ff0d6}
+.tot hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:0;width:100%}
+.mk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mk .fld label{color:var(--band-muted)}
+.mk .fld input,.mk .fld select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:var(--band-ink)}
+.mk .fld select option{color:#191b36}
+.quote{white-space:pre-wrap;font-size:13px;background:var(--surface-2);border-radius:10px;padding:12px;max-height:320px;overflow:auto;margin:0;font-family:var(--body)}
+.hint{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:30}
+
+/* terms */
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.terms .card h3{font-size:16px;margin-bottom:8px}
+.terms ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px}
+.terms li b{color:var(--ink)}
+
+.online{display:none}
+.online .url{font-weight:700;color:var(--accent);word-break:break-all}
+/* print / PDF */
+@page{size:A4;margin:12mm 10mm}
+body.printing{background:#fff}
+body.printing .tabs,body.printing .toolbar,body.printing .add,body.printing #regions,body.printing #kinds,body.printing #presets{display:none!important}
+body.printing .online{display:block}
+body.printing td:last-child:not(:first-child),body.printing th:last-child:not(:first-child){display:none}
+body.printing main .wrap{padding-block:14px 0;max-width:none}
+body.printing #v-rates,body.printing #v-terms{break-before:page;margin-top:0}
+body.printing .view{gap:18px}
+body.printing .sect,body.printing .card,body.printing .tk,body.printing .news,body.printing .flow div,body.printing .care div{break-inside:avoid}
+body.printing tr{break-inside:avoid}
+body.printing .sec-h,body.printing .sect-h{break-after:avoid}
+body.printing .tbl{border-radius:6px}
+body.printing .side{position:static}
+body.printing .tk{transform:none;box-shadow:none;border:1px solid #e4dccf}
+body.printing .band{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.printing{font-size:12px;line-height:1.45}
+body.printing .hero{grid-template-columns:1.4fr 1fr;gap:18px}
+body.printing .hero h1{font-size:30px}
+body.printing .road{aspect-ratio:4/3}
+body.printing .news{grid-template-columns:1fr 1.5fr;padding:18px;gap:16px}
+body.printing .news h2{font-size:22px}
+body.printing .auto{grid-template-columns:1fr 1fr;gap:6px}
+body.printing .auto div{padding:8px 10px}
+body.printing .two,body.printing .tk-wrap{grid-template-columns:1fr 1fr;gap:14px}
+body.printing .why,body.printing .care{grid-template-columns:repeat(3,1fr);gap:8px}
+body.printing .flow{grid-template-columns:repeat(5,1fr);gap:6px}
+body.printing .mp{grid-template-columns:repeat(4,1fr);gap:6px}
+body.printing .terms{grid-template-columns:1fr 1fr;gap:8px}
+body.printing .card{padding:12px}
+body.printing .letter{gap:6px}
+body.printing .letter h2,body.printing .sec-h h2,body.printing .tk-copy h2{font-size:19px}
+body.printing .why .card h3{font-size:14px}
+body.printing .why .card p,body.printing .care div,body.printing .ticks li,body.printing .terms ul{font-size:11.5px}
+body.printing .tk{max-width:300px}
+body.printing .tk-poem{font-size:16px;bottom:22px}
+body.printing .tk-pill{font-size:8px}
+body.printing table{font-size:11px}
+body.printing td{padding:4px 8px}
+body.printing th{padding:6px 8px;font-size:9px}
+body.printing td .rm{font-size:10px}
+body.printing .sect-h h3{font-size:15px}
+body.printing .sect{gap:4px}
+body.printing #ratelist{gap:12px}
+body.printing .stats{margin-top:12px}
+body.printing .stat{padding:8px}
+body.printing .stat b{font-size:20px}
+/* sample ticket: a paper object, deliberately the same in both themes */
+.tk-wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
+.tk-copy{display:flex;flex-direction:column;gap:12px}
+.tk-copy h2{font-size:clamp(24px,3.4vw,32px)}
+.ticks{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.ticks li{position:relative;padding-left:22px;color:var(--muted);font-size:14px}
+.ticks li::before{content:"✦";position:absolute;left:0;top:0;color:var(--accent)}
+.ticks b{color:var(--ink)}
+.ticks .sub{display:block;margin-top:4px;font-size:13px}
+.tk{margin:0;position:relative;background:#f3ece4;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(20,16,60,.28);max-width:380px;width:100%;justify-self:center;color:#1f1a3d;transform:rotate(1.2deg)}
+.tk canvas#tk-scene{display:block;width:100%;height:auto}
+.tk-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+.tk-pill{background:#f6f2fb;color:#1f1a3d;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:800;letter-spacing:.5px}
+.tk-hi{background:#ff6b5b;color:#fff;font-weight:800;padding:4px 10px;border-radius:8px;transform:rotate(4deg);font-size:14px}
+.tk-art{position:relative}
+.tk-poem{position:absolute;left:18px;right:18px;bottom:28px;font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:600;font-size:22px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35);margin:0}
+.tk-body{background:#fdf6ec;margin:-18px 10px 0;border-radius:18px 18px 0 0;padding:16px 18px 10px;position:relative;display:flex;flex-direction:column;gap:3px}
+.tk-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.tk-chip{background:#1f1a3d;color:#fff;border-radius:999px;font-size:10px;font-weight:800;padding:4px 10px}
+.tk-date{font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:700;color:#ef6a5a;letter-spacing:.5px}
+.tk-title{font-family:var(--display);font-size:21px;font-weight:800;color:#1f1a3d;margin-bottom:8px}
+.tk-lbl{font-family:ui-monospace,Menlo,monospace;font-size:9px;letter-spacing:2px;color:#7b7591;margin-top:6px}
+.tk-val{font-weight:700;font-size:14px;color:#1f1a3d}
+.tk-time{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;background:linear-gradient(90deg,#ef6a5a,#8a5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tk-perf{height:14px;margin:0 10px;background:#fdf6ec radial-gradient(circle at 7px 7px,#e4dccf 4px,transparent 4.5px) 0 0/16px 14px repeat-x}
+.tk-stub{background:#fdf6ec;margin:0 10px;padding:6px 18px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tk-vno{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:700;color:#1f1a3d}
+.tk-stub canvas{display:block;max-width:100%}
+.tk-foot{background:#fdf6ec;margin:0 10px;padding:4px 18px 16px;border-radius:0 0 18px 18px;font-size:12px;color:#1f1a3d}
+.tk-foot em{font-family:"Fraunces",Georgia,serif;color:#ef6a5a;font-size:14px}
+.tk figcaption{font-size:11px;color:#7b7591;text-align:center;padding:8px 0 12px}
+.care{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.care div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;font-size:14px;color:var(--muted)}
+.care b{display:block;color:var(--ink);font-family:var(--display);font-size:16px;margin-bottom:4px}
+
+@media (max-width:900px){
+  .hero,.news,.two,.bgrid,.terms,.tk-wrap{grid-template-columns:1fr}
+  .care{grid-template-columns:1fr 1fr}
+  .why{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .mp{grid-template-columns:1fr 1fr}
+  .side{position:static}
+}
+@media (max-width:560px){
+  .why,.auto,.flow,.mp,.care{grid-template-columns:1fr}
+  .tk{transform:none}
+  .tk-poem{font-size:17px;bottom:22px}
+  .tk-pill{font-size:9px;white-space:nowrap}
+  .tk-chip,.tk-date{white-space:nowrap;font-size:9px}
+  .tk-time{font-size:36px;white-space:nowrap}
+  .tk-vno{font-size:16px;white-space:nowrap}
+  .tk-title{font-size:18px}
+  .setup{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat b{font-size:21px}
+  .for{margin-left:0;text-align:left}
+  .item{grid-template-columns:minmax(0,1fr) auto}
+  .item .x{grid-column:2;grid-row:1}
+  .item .amt{grid-column:1/-1;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="100 30 250 350" aria-hidden="true"><g><rect x="118" y="44" width="44" height="270" rx="8" fill="#ffffff"/><polygon points="162,198 278,44 334,44 162,270" fill="#E6267A"/><polygon points="220,70 214,124 226,124" fill="#7CC8AE"/><rect x="211" y="124" width="18" height="7" rx="3" fill="#7CC8AE"/><rect x="207" y="133" width="26" height="7" rx="3" fill="#7CC8AE"/><path d="M208,142 C192,160 186,190 184,240 L256,240 C254,190 248,160 232,142 Z" fill="#7CC8AE"/><polygon points="118,322 220,230 338,336 284,336 220,278 118,370" fill="#E6267A"/></g></svg>
+      <div class="co">kanom<small>Thailand</small></div>
+      <div class="for">Agent Kit 2026 · rates revised 6 Dec 2026<b>Prepared for our partner agents</b></div>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#about">About us</a>
+      <a href="#rates">Rate sheet</a>
+      <a href="#builder">Package builder</a>
+      <a href="#terms">Terms</a>
+    </nav>
+  </div>
+</header>
+
+<main><div class="wrap">
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Ground partner · Phuket · Krabi · Khao Lak · Koh Samui</div>
+      <h1>Your guests' Thailand, <em>handled end to end.</em></h1>
+      <p class="lede">Kanom (Thailand) Co., Ltd. is a ground handling company in Kathu, Phuket. We run airport transfers, private cars, join tours, island trips and transfer + sightseeing combos for travel agents and DMCs.</p>
+      <div class="stats">
+        <div class="stat"><b class="num" id="st-svc">0</b><span>services on this sheet</span></div>
+        <div class="stat"><b>3</b><span>airports met: HKT · KBV · USM</span></div>
+        <div class="stat"><b>1</b><span>invoice a day, every service on it</span></div>
+      </div>
+    </div>
+    <div class="road"><canvas id="scene" width="800" height="600" aria-label="Illustration: a Kanom van on the coast road with a longtail boat on the Andaman Sea"></canvas></div>
+  </div>
+
+  <div class="news">
+    <div>
+      <div class="eyebrow">News · December 2026</div>
+      <h2>Kanom is moving to automated hospitality.</h2>
+      <p class="lede">From this season our operations desk runs on automation. Your vouchers, our drivers, your guests' tickets and your invoices are now connected in one system. You get faster answers and fewer mistakes, and you do nothing extra.</p>
+    </div>
+    <div class="auto">
+      <div><b>Voucher in, booking out</b><span>Send your voucher as usual. Our desk reads it and creates the booking for every service on it.</span></div>
+      <div><b>Driver details before pickup</b><span>Driver name, phone and plate go out automatically ahead of each pickup.</span></div>
+      <div><b>Flight tracking</b><span>Every arrival is tracked, so delays are never charged and staff wait at the right time.</span></div>
+      <div><b>Souvenir tickets for guests</b><span>Each guest gets a designed ticket with a QR code that opens a tour briefing, what to bring and food tips for their area.</span></div>
+      <div><b>Pickup watch</b><span>Reminders before every pickup and a no-show watch, so nobody is left waiting.</span></div>
+      <div><b>Daily invoice per company</b><span>One invoice a day with every service listed, matched to this rate sheet. Nothing missed, nothing billed twice.</span></div>
+      <p class="human"><b>What stays human:</b> our airport staff with your guest's name board, our drivers, and our team on WhatsApp and LINE. The machines handle the paperwork so people can look after your guests.</p>
+    </div>
+  </div>
+
+  <div class="online card">
+    <b>Build packages online.</b> Our package builder works out vehicles, peak dates, park fees and your markup, and writes a guest-ready quote. Open it here: <span class="url">https://akhildp81-boop.github.io/wait/ag-t0jyjmap9t0/</span>
+  </div>
+
+  <div class="two">
+    <div class="card letter">
+      <div class="eyebrow">A note from me</div>
+      <h2>Hello, I'm Akhil.</h2>
+      <p>I run Kanom Thailand from our office in Kathu, Phuket. Most of our partners know me as the voice on the other end of the WhatsApp at seven in the morning, checking that every guest got into the right car.</p>
+      <p>I started Kanom with a simple idea: a guest on holiday should never have to think about the ground arrangements. The car is there, the boat is booked, the time is right, and someone answers when they call.</p>
+      <p>This season we have put that idea into our systems. Every booking, ticket, pickup and invoice now runs through one automated desk, so my team spends its time on your guests instead of on paperwork.</p>
+      <p>If you send guests to Phuket, Krabi or Koh Samui, I would be glad to look after them.</p>
+      <div class="sig">Akhil<small>Kanom (Thailand) Co., Ltd.</small></div>
+    </div>
+    <div class="card letter">
+      <div class="eyebrow">The company</div>
+      <h2>Kanom (Thailand) Co., Ltd.</h2>
+      <p><b>What we do.</b> Private transfers in sedan, SUV and van; join (SIC) tours and island trips; Phi Phi ferries and speedboats; Phuket ⇄ Krabi transfers with sightseeing on the way; Koh Samui transfers and tours.</p>
+      <p><b>Where.</b> Phuket, Krabi, Khao Lak and Koh Samui, with long-distance runs to Khao Sok, Donsak pier and Surat Thani.</p>
+      <p><b>Who we work with.</b> Travel agents and DMCs only. Our rates are net and confidential, and our tickets never show your company name to guests.</p>
+      <p><b>Our promise.</b> A warm welcome on arrival, a thank-you at departure, and an invitation to come back. Guests who remember their trip book again through you.</p>
+      <div class="contact">
+        <span class="chipline"><span>WhatsApp</span>082 990 4376</span>
+        <span class="chipline"><span>LINE</span>akhildp81</span>
+        <span class="chipline"><span>Email</span>akhildp81@gmail.com</span>
+        <span class="chipline"><span>Office</span>10:00 – 17:00 daily</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-h"><div class="eyebrow">What makes us different</div><h2>Nothing new for you to learn. A trip your guests won't forget.</h2><p class="lede">Every piece of the paperwork runs by itself. Our people spend their time on your guests.</p></div>
+  <div class="why diff">
+    <div class="card"><h3>No portal, no login</h3><p>Booking portals make you learn their system. With us you send your voucher on WhatsApp, LINE or email, the way you do today, and the rest happens on our side.</p></div>
+    <div class="card"><h3>We are the operator</h3><p>Portals resell other people's cars. Our own staff meet your guests at the airport and our own team fixes problems on the spot.</p></div>
+    <div class="card"><h3>An experience, not a confirmation</h3><p>Your guests get a designed souvenir ticket for every service, with a QR guide made for their tour and their hotel area.</p></div>
+    <div class="card"><h3>Nothing missed, nothing double</h3><p>Every service on your voucher is booked and every one appears on one daily invoice, matched to this rate sheet.</p></div>
+    <div class="card"><h3>Your client stays yours</h3><p>Tickets show your voucher number in large type. Guests never see our company name or yours, so the trip simply belongs to them.</p></div>
+    <div class="card"><h3>Honest service</h3><p>We never chase guests with optional tours, and every waiting rule is written down.</p></div>
+  </div>
+
+  <div class="tk-wrap">
+    <div class="tk-copy">
+      <div class="eyebrow">Your guest's ticket</div>
+      <h2>A postcard pass they keep, not a voucher they delete.</h2>
+      <p class="lede">Most companies send a PDF or a plain message. Our system designs a ticket for every service on its own: the scene matches the trip, the details match the booking.</p>
+      <ul class="ticks">
+        <li><b>A scene for every service.</b> More than 20 painted scenes, picked automatically: Phi Phi bays, Hong lagoon, 4 Islands sandbar, Big Buddha, jungle waterfall, elephants, rafting, luge, night shows, airport and road trips.</li>
+        <li><b>A welcome and a goodbye.</b> Arrival tickets carry a welcome letter and a "When you land" guide: immigration, bags, customs, the exit gate and where our staff wait. Departure tickets say thank you, apologise for anything that went wrong and invite guests back.</li>
+        <li><b>Your voucher number, big.</b> Guests and our drivers use the same number you do.</li>
+        <li><b>A small line that makes them smile</b> at the foot of every ticket.</li>
+        <li><b>"Waiting? scan me."</b> The second QR opens a guest guide made for that tour and that hotel area:
+          <span class="sub">tour briefing with history, rules, timing and the best photo spots · what to bring · good-value places to eat nearby, veg and non-veg, with Thai script · everyday Thai words spoken aloud · honest money tips · music, small games and a breathing exercise for the wait.</span></li>
+        <li><b>Only their own trip.</b> The guide never shows places that are not on the guest's booking.</li>
+      </ul>
+    </div>
+    <figure class="tk" aria-label="Sample ticket for a Phi Phi speedboat tour">
+      <div class="tk-art">
+        <canvas id="tk-scene" width="540" height="330"></canvas>
+        <div class="tk-top"><span class="tk-pill">✦ PHUKET · ANDAMAN SEA</span><span class="tk-hi">สวัสดี</span></div>
+        <p class="tk-poem">today, the ocean picked us.</p>
+      </div>
+      <div class="tk-body">
+        <div class="tk-row"><span class="tk-chip">JOIN TOUR</span><span class="tk-date">SAMPLE · 18 DECEMBER 2026</span></div>
+        <h3 class="tk-title">Phi Phi Island + Maya Bay by Speedboat</h3>
+        <div class="tk-lbl">PICKUP FROM</div><div class="tk-val">Your guest's hotel, Patong</div>
+        <div class="tk-lbl">BE IN THE LOBBY AT</div><div class="tk-time">07:15 AM</div>
+        <div class="tk-grid">
+          <div><div class="tk-lbl">GUEST</div><div class="tk-val">Your guest</div></div>
+          <div><div class="tk-lbl">GUESTS</div><div class="tk-val">2 guests</div></div>
+        </div>
+      </div>
+      <div class="tk-perf" aria-hidden="true"></div>
+      <div class="tk-stub">
+        <div><div class="tk-lbl">VOUCHER NO.</div><div class="tk-vno">ABC 000123</div><canvas id="tk-bar" width="200" height="34" aria-hidden="true"></canvas></div>
+        <canvas id="tk-qr" width="84" height="84" aria-hidden="true"></canvas>
+      </div>
+      <p class="tk-foot"><em>keep this one ✦ it's a souvenir.</em><br>♡ thank you for trusting us with your holiday.</p>
+      <figcaption>Sample ticket. Real tickets are made for each booking.</figcaption>
+    </figure>
+  </div>
+
+  <div class="sec-h"><div class="eyebrow">How we look after your guests</div><h2>Clear rules, warm people</h2></div>
+  <div class="care">
+    <div><b>At the airport</b>Our staff wait with a name board; Phuket arrivals include meet and greet. We track every flight, waiting is free for 60 minutes after landing and delays are never charged.</div>
+    <div><b>Before every pickup</b>Driver name, phone and plate are sent ahead. Our desk sends pickup reminders and watches for no-shows, so nobody is left standing in a lobby.</div>
+    <div><b>Fair waiting</b>Join vans wait 5 minutes, private cars 15 minutes from the booked time. Only after that is waiting charged, and only when the guest is late.</div>
+    <div><b>Easy to reach</b>Our team answers on WhatsApp and LINE, 10:00 – 17:00 every day, and you get one contact for every service on the trip.</div>
+    <div><b>No pressure selling</b>Guests come with a budget for memories. We do not push optional tours; the guide gives them honest food and money tips.</div>
+    <div><b>Combos that save a day</b>A Phuket ⇄ Krabi transfer can become a sightseeing day: city tour, Big Buddha, tiger park or the jungle tour on the way, same rate in either direction.</div>
+  </div>
+
+  <div class="sec-h"><div class="eyebrow">How a booking runs</div><h2>From your voucher to the airport goodbye</h2></div>
+  <div class="flow">
+    <div><b>You send the voucher</b>PDF or Word, on WhatsApp, LINE or email.</div>
+    <div><b>We confirm</b>Every service is booked and checked against the rate sheet.</div>
+    <div><b>Guest gets a ticket</b>A souvenir ticket per service, with a QR guest guide.</div>
+    <div><b>Driver details go out</b>Name, phone and plate before pickup. Pickups are watched.</div>
+    <div><b>Daily invoice</b>Yesterday's services on one invoice, paid by bank transfer.</div>
+  </div>
+
+  <div class="sec-h"><div class="eyebrow">Airport meeting points</div><h2>Where our staff wait for your guests</h2></div>
+  <div class="mp">
+    <div><b>Phuket International</b>Gate 2, staff with name board</div>
+    <div><b>Phuket Domestic</b>Gate A</div>
+    <div><b>Krabi</b>Gate 15 / 16 for all flights</div>
+    <div><b>Koh Samui</b>Far end of the meeting point area, staff with placard</div>
+  </div>
+</section>
+
+<!-- RATES -->
+<section class="view" id="v-rates" hidden>
+  <div class="sec-h">
+    <div class="eyebrow">Net agent rates · Thai Baht · confidential</div>
+    <h2>Rate sheet 2026</h2>
+    <p class="lede">Net rates for our partner agents. Private services are per vehicle, join services per person. Tap “+ trip” on any line to add it to the package builder.</p>
+  </div>
+  <div class="peak"><b>Festival and peak dates:</b> 24 December – 5 January, transfer rates are double (the package builder applies this by date). On festival and event dates such as New Year, Songkran or EDC, or anything else that affects transport rates or availability, rates may change and are confirmed before booking. Songkran: please book at least 15 days ahead.</div>
+  <div class="peak season"><b>Seasonal tours:</b> the Similan Islands are open only 15 October – 15 May each year. Maya Bay on Phi Phi closes every year 1 August – 30 September for rehabilitation, and Phi Phi tours skip it then. The package builder flags these dates.</div>
+  <div class="toolbar">
+    <input class="search" id="q" type="search" placeholder="Search: Phi Phi, Ao Nang, Hanuman…" aria-label="Search services">
+    <div class="chips" id="regions"></div>
+    <div class="chips" id="kinds"></div>
+  </div>
+  <div id="ratelist" class="view"></div>
+</section>
+
+<!-- BUILDER -->
+<section class="view" id="v-builder" hidden>
+  <div class="sec-h">
+    <div class="eyebrow">Package builder</div>
+    <h2>Build a trip, see your profit, send the quote.</h2>
+    <p class="lede">Pick a ready trip or add services day by day. Costs come from your net rates on this sheet. Set your markup and copy a guest-ready quote for WhatsApp. Guests never see your net rates.</p>
+  </div>
+  <div class="presets" id="presets"></div>
+  <div class="bgrid">
+    <div class="view" style="gap:14px">
+      <div class="card setup">
+        <div class="fld" style="grid-column:span 2"><label for="b-title">Trip name</label><input id="b-title" placeholder="e.g. Phuket & Krabi Honeymoon"></div>
+        <div class="fld" style="grid-column:span 2"><label for="b-start">First day</label><input id="b-start" type="date"></div>
+        <div class="fld"><label for="b-ad">Adults</label><input id="b-ad" type="number" min="1" value="2"></div>
+        <div class="fld"><label for="b-ch">Children</label><input id="b-ch" type="number" min="0" value="0"></div>
+        <div class="fld"><label for="b-in">Infants</label><input id="b-in" type="number" min="0" value="0"></div>
+        <div class="fld"><label for="b-fee">Park fees</label><select id="b-fee"><option value="1">Include in price</option><option value="0">Guest pays on the day</option></select></div>
+        <p class="hint" style="grid-column:1/-1">Private cars are chosen by group size: sedan for 1–3 guests, van for 4–10 guests (more vans for bigger groups). SUV is on request, up to 4 guests; you can pick it on each line.</p>
+      </div>
+      <div class="days" id="days"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="addday" type="button">+ Add a day</button>
+        <button class="btn" id="clear" type="button">Start over</button>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="tot">
+        <div class="row"><span>Net cost (your rates)</span><b id="t-net">0</b></div>
+        <div class="mk">
+          <div class="fld"><label for="m-type">Markup</label><select id="m-type"><option value="pct">Percent</option><option value="pp">THB per guest</option></select></div>
+          <div class="fld"><label for="m-val">Amount</label><input id="m-val" type="number" min="0" value="20"></div>
+          <div class="fld"><label for="c-cur">Quote currency</label><select id="c-cur"><option value="THB">THB</option><option value="INR">INR</option><option value="USD">USD</option><option value="AED">AED</option></select></div>
+          <div class="fld"><label for="c-rate">1 THB =</label><input id="c-rate" type="number" step="0.0001" min="0" placeholder="your rate"></div>
+        </div>
+        <hr>
+        <div class="big" id="t-sell">0<small>selling price for the group</small></div>
+        <div class="row"><span>Per guest (adults + children)</span><b id="t-pp">0</b></div>
+        <div class="row profit"><span>Your profit</span><b id="t-profit">0</b></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px"><b style="font-family:var(--display);font-size:17px">Guest quote</b><button class="btn pri" id="copy" type="button" style="margin-left:auto">Copy quote</button></div>
+        <pre class="quote" id="quote"></pre>
+        <p class="hint">Shows your selling price only, never the net rates or our name.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- TERMS -->
+<section class="view" id="v-terms" hidden>
+  <div class="sec-h"><div class="eyebrow">Terms and conditions</div><h2>How our rates work</h2></div>
+  <div class="terms">
+    <div class="card"><h3>Rates</h3><ul>
+      <li>All rates are net and confidential, in Thai Baht. Please do not show them to guests.</li>
+      <li>Private services are per vehicle; join / SIC services are per person.</li>
+      <li>Rates are one way unless the service says R/T (round trip). Every route costs the same in both directions.</li>
+      <li><b>Vehicles:</b> 1–3 guests travel by Sedan, 4–10 guests by Van (maximum 10 per van). SUV is on request, maximum 4 guests. For local sightseeing we can arrange vehicles of up to 12 seats. Koh Samui uses Van (10 seats), VIP Commuter / Fortuner and Toyota Alphard VIP.</li>
+      <li>Pickup or drop-off outside the listed areas, or an extra stop, is quoted in writing before you confirm.</li>
+    </ul></div>
+    <div class="card"><h3>Airport meet and greet</h3><ul>
+      <li><b>Phuket:</b> our staff meet guests in the arrival hall with a name board, included in every Phuket arrival rate.</li>
+      <li><b>Krabi:</b> meet and greet on request, 50 THB per file (one booking arriving together).</li>
+    </ul></div>
+    <div class="card"><h3>Waiting time</h3><ul>
+      <li>Airport: 60 minutes free from actual landing. We track every flight, so delays are never charged.</li>
+      <li>Hotels, piers and restaurants: 15 minutes free from the booked time.</li>
+      <li>After that: 150 THB (Car / SUV) or 175 THB (Van) per 30 minutes, only when the guest is late or asks the driver to wait.</li>
+      <li>Join / SIC vehicles wait 5 minutes after reaching the pickup point.</li>
+    </ul></div>
+    <div class="card"><h3>Luggage policy</h3><ul>
+      <li><b>Allowance:</b> one medium suitcase and one shoulder bag per person.</li>
+      <li><b>Tell us at booking:</b> the number of bags, and any large items such as golf bags, surfboards, prams or wheelchairs.</li>
+      <li><b>Extra or oversize luggage</b> may need a bigger vehicle or a second vehicle, charged at the rate on this sheet and confirmed before the transfer.</li>
+      <li>If more luggage arrives than was booked and it does not fit, our desk arranges a bigger or extra vehicle at the listed rate.</li>
+      <li>Luggage truck to Patong: 1,000 THB. Baby seat: 300 THB per seat, on request at booking.</li>
+    </ul></div>
+    <div class="card"><h3>Sightseeing and tours</h3><ul>
+      <li>Private tour rates cover the vehicle and driver for the hours shown. Entrance tickets, shows, national park fees, meals and guide are not included unless written.</li>
+      <li>Extra hours on tours and disposals: 300 THB (Car / SUV) or 350 THB (Van) per hour.</li>
+      <li>Adding an attraction or meal stop to a transfer: 300 THB per stop, confirmed in writing.</li>
+      <li>Drivers are not licensed guides. A guide can be added on request.</li>
+    </ul></div>
+    <div class="card"><h3>Join / SIC services</h3><ul>
+      <li>Join tours, SIC transfers, ferries and speedboats run on fixed schedules with shared vehicles and boats.</li>
+      <li>National park fees are extra unless the line says included, and are paid on the day.</li>
+      <li>Pickups from Rawai / Panwa (Phuket) carry an extra charge. Pickups outside Ao Nang (Krabi): 300 THB per person extra.</li>
+      <li>Tours may be cancelled by the operator for weather or sea conditions; the booking is then refunded or moved.</li>
+    </ul></div>
+    <div class="card"><h3>Koh Samui</h3><ul>
+      <li>VIP Commuter or Fortuner jobs going up the mountain: 100 THB extra per job.</li>
+      <li>Stand-by is charged for a minimum of 4 hours.</li>
+    </ul></div>
+    <div class="card"><h3>Cancellation and no-show</h3><ul>
+      <li>Free cancellation or change until 18:00 the day before the service. After that, 100% charge.</li>
+      <li>No-show: if the guest has not appeared 30 minutes after the free waiting time and cannot be reached, the service is charged in full.</li>
+    </ul></div>
+    <div class="card"><h3>Seasonal tours</h3><ul>
+      <li><b>Similan Islands:</b> the national park is open only 15 October – 15 May each year and can close earlier in bad weather.</li>
+      <li><b>Maya Bay (Phi Phi):</b> closed every year 1 August – 30 September for rehabilitation. Phi Phi tours run without Maya Bay in that period.</li>
+      <li>Other parks and boat operators may also change or close on short notice; the booking is then refunded or moved.</li>
+    </ul></div>
+    <div class="card"><h3>Festival and peak dates</h3><ul>
+      <li>24 December – 5 January: transfer rates are double. Songkran: please book at least 15 days ahead.</li>
+      <li>Rates may change on festival and event dates such as New Year, Songkran or EDC, or on any date when something affects transport rates or availability. Any change is quoted before confirmation.</li>
+    </ul></div>
+    <div class="card"><h3>Booking and billing</h3><ul>
+      <li>Please send: guest name, adults / children / infants, luggage, flight number and time, pickup and drop-off address, date, time, vehicle type and any baby seat.</li>
+      <li>We confirm each booking and send the driver name, phone and plate before pickup.</li>
+      <li>One invoice every day for the previous day's services, paid by bank transfer. Bank details are on the invoice.</li>
+      <li>Kanom (Thailand) Co., Ltd. may revise these rates with prior written notice.</li>
+    </ul></div>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+const DATA = {"mode":"agents","sections":[{"t":"P","region":"Phuket","kind":"tr","title":"Phuket Airport Arrivals","note":"Meet and greet by our airport representative included","rows":[{"n":"Phuket Airport to Patong","p":[600,700,800]},{"n":"Phuket Airport to Kamala","p":[650,700,800]},{"n":"Phuket Airport to Kata / Karon","p":[650,750,850]},{"n":"Phuket Airport to Phuket Town","p":[650,700,750]},{"n":"Phuket Airport to Chalong","p":[750,800,850]},{"n":"Phuket Airport to Rawai","p":[850,900,950]},{"n":"Phuket Airport to Panwa","p":[850,900,950]},{"n":"Phuket Airport to Mai Khao","p":[550,650,750]},{"n":"Phuket Airport to Nai Thon","p":[500,550,600]},{"n":"Phuket Airport to Nai Yang","p":[500,550,600]},{"n":"Phuket Airport to Thalang / Surin / Laguna / Pa Klong","p":[550,650,750]},{"n":"Phuket Airport to Khao Sok National Park","p":[2500,2600,2700]},{"n":"Phuket Airport to Donsak Pier","p":[3800,3950,4000]}]},{"t":"P","region":"Phuket","kind":"tr","title":"Departures to Phuket Airport","note":"","rows":[{"n":"Patong to Phuket Airport","p":[600,650,750]},{"n":"Kamala to Phuket Airport","p":[600,700,750]},{"n":"Phuket Town to Phuket Airport","p":[600,700,750]},{"n":"Kata / Karon to Phuket Airport","p":[700,800,900]},{"n":"Chalong to Phuket Airport","p":[600,700,750]},{"n":"Rawai to Phuket Airport","p":[800,850,900]},{"n":"Panwa to Phuket Airport","p":[600,700,800]},{"n":"Mai Khao to Phuket Airport","p":[600,700,750]},{"n":"Thalang / Pa Klong / Ao Po to Phuket Airport","p":[600,650,700]},{"n":"Cherngtalay / Laguna / Layan to Phuket Airport","p":[600,650,700]},{"n":"Surin Beach to Phuket Airport","p":[600,650,700]}]},{"t":"P","region":"Phuket","kind":"tr","title":"Khao Lak","note":"","rows":[{"n":"Phuket Airport to Khao Lak hotel","p":[1400,1500,1600]},{"n":"Phuket hotel to Khao Lak hotel","p":[2000,2100,2200]},{"n":"Khao Lak hotel to Phuket hotel","p":[2000,2100,2200]},{"n":"Krabi hotel to Khao Lak hotel","p":[2000,2100,2200]}]},{"t":"P","region":"Krabi","kind":"tr","title":"Phuket - Krabi and Long Distance","note":"Same rate in both directions","rows":[{"n":"Phuket Airport to Ao Nang","p":[1750,1850,1950]},{"n":"Phuket Airport to Klong Muang","p":[1750,1850,1950]},{"n":"Phuket Airport to Tub Kaek","p":[1750,1850,1950]},{"n":"Patong to Ao Nang","p":[2050,2150,2200]},{"n":"Patong to Krabi Town","p":[2100,2150,2200]},{"n":"Patong to Krabi Airport","p":[2200,2300,2400]},{"n":"Kata / Karon to Ao Nang","p":[2100,2200,2300]},{"n":"Ao Nang to Phuket Airport","p":[1700,1800,1900]},{"n":"Krabi Airport to Patong","p":[2100,2150,2200]},{"n":"Krabi Airport to Phuket Airport","p":[1800,1850,1900]},{"n":"Krabi Airport to Phuket Town","p":[2100,2150,2200]},{"n":"Patong to Khao Sok National Park","p":[2100,2150,2200]},{"n":"Patong to Donsak Pier","p":[4000,4300,4500]},{"n":"Krabi Airport to Donsak Pier","p":[2800,3000,3200]},{"n":"Ao Nang to Donsak Pier","p":[3000,3200,3400]},{"n":"Donsak Pier to Surat Thani","p":[1800,1900,2000]}]},{"t":"P","region":"Phuket","kind":"tr","title":"Phuket Point-to-Point Transfers","note":"One way","rows":[{"n":"Patong to Kathu, one way","p":[600,600,600]},{"n":"Patong to Phuket Town, one way","p":[700,750,800]},{"n":"Patong to Chalong, one way","p":[700,750,800]},{"n":"Patong to Kamala, one way","p":[600,600,600]},{"n":"Patong to Patong area, drop only","p":[600,600,600]},{"n":"Phuket Town to Patong","p":[700,750,800]},{"n":"Phuket Town to Chalong","p":[500,600,700]},{"n":"Phuket Town to Rawai","p":[600,700,800]},{"n":"Phuket Town to Kamala","p":[700,800,900]},{"n":"Phuket Town to Panwa","p":[500,600,700]},{"n":"Phuket hotel to hotel, one way within Phuket","p":[950,1200,1400]}]},{"t":"P","region":"Phuket","kind":"tr","title":"Phuket Pier Transfers","note":"Similan Islands are open only 15 October – 15 May each year","rows":[{"n":"Phuket hotel to pier or pier to hotel, one way (Rassada, Chalong, Ao Po, Royal Marina, Sea Angel)","p":[600,700,800]},{"n":"Patong - Rassada / Chalong / AA Marina Pier R/T","p":[1200,1350,1400]},{"n":"Patong - Thap Lamu Pier (Similan) go and back","p":[3300,3400,3500]}]},{"t":"P","region":"Phuket","kind":"tr","title":"Yona Beach Club","note":"Round trip","rows":[{"n":"Patong - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Kamala - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Kata / Karon - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Rawai - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Panwa - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Mai Khao - Yona (Royal Marina Pier)","p":[1400,1500,1600]},{"n":"Thalang / Pa Klong / Ao Po / Yamu - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Surin / Laguna / Bang Tao - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Phuket Town - Yona (Royal Marina Pier)","p":[1200,1350,1400]},{"n":"Koh Kaew - Yona (Royal Marina Pier)","p":[700,750,800]},{"n":"Patong - Yona (Patong Pier)","p":[850,950,1000]},{"n":"Kamala - Yona (Patong Pier)","p":[1000,1150,1300]},{"n":"Kata / Karon - Yona (Patong Pier)","p":[1000,1150,1300]},{"n":"Rawai - Yona (Patong Pier)","p":[1200,1350,1400]},{"n":"Panwa - Yona (Patong Pier)","p":[1200,1350,1400]},{"n":"Mai Khao - Yona (Patong Pier)","p":[1200,1200,1200]},{"n":"Thalang / Pa Klong / Ao Po / Yamu - Yona (Patong Pier)","p":[1200,1200,1200]},{"n":"Surin / Laguna / Bang Tao - Yona (Patong Pier)","p":[1200,1200,1200]},{"n":"Phuket Town - Yona (Patong Pier)","p":[1200,1200,1200]},{"n":"Koh Kaew - Yona (Patong Pier)","p":[1200,1200,1200]}]},{"t":"P","region":"Krabi","kind":"tr","title":"Krabi Transfers","note":"","rows":[{"n":"Krabi Airport to Ao Nang","p":[500,550,550]},{"n":"Ao Nang to Krabi Airport","p":[500,550,550]},{"n":"Krabi Airport to Krabi Town","p":[450,500,500]},{"n":"Krabi Airport to Klong Muang (Dusit, Sofitel, Amari Vogue)","p":[600,700,800]},{"n":"Krabi Airport to Tub Kaek","p":[700,800,900]},{"n":"Ao Nang - Noppharat Pier R/T","p":[700,750,800]},{"n":"Ao Nam Mao / Laem Pho - Noppharat Pier R/T","p":[600,700,800]},{"n":"Klong Muang (Dusit, Sofitel, Banyan Tree) - Noppharat Pier R/T","p":[700,750,800]},{"n":"Tub Kaek - Noppharat Pier R/T","p":[800,900,1000]},{"n":"Krabi hotel to hotel, within Ao Nang area","p":[500,600,650]},{"n":"Krabi hotel to pier, one way (Ao Nam Mao, Klong Jilad, Noppharat)","p":[500,600,650]},{"n":"Krabi hotel to Khao Sok","p":[2200,2300,2400]},{"n":"Krabi private disposal, 6 hours","p":[1800,1900,1950]}]},{"t":"P","region":"Phuket","kind":"tr","title":"Meal Transfers","note":"","rows":[{"n":"Patong - restaurant in Patong, one way","p":[350,550,700]},{"n":"Patong - restaurant in Patong R/T","p":[600,650,700]},{"n":"Kalim - Patong, one way","p":[500,550,600]},{"n":"Kalim - Patong R/T","p":[1000,1100,1200]},{"n":"Kamala / Karon - Patong, one way","p":[600,700,750]},{"n":"Kamala / Karon - Patong R/T","p":[1100,1200,1200]},{"n":"Ao Nang - restaurant R/T","p":[600,650,700]},{"n":"Patong - gala dinner in Patong","p":[1200,1200,1200]}]},{"t":"S","region":"Samui","kind":"tr","title":"Koh Samui Transfers","note":"Samui has its own vehicle types. Rates per vehicle, one way, same rate back.","rows":[{"n":"Samui Airport to Chaweng","p":[450,500,1200]},{"n":"Samui Airport to Bangrak","p":[450,500,1200]},{"n":"Samui Airport to Bophut","p":[500,550,1400]},{"n":"Samui Airport to Choeng Mon","p":[500,550,1400]},{"n":"Samui Airport to Plai Laem","p":[500,550,1400]},{"n":"Samui Airport to Maenam","p":[600,650,1700]},{"n":"Samui Airport to Lamai","p":[600,650,1700]},{"n":"Samui Airport to Hua Thanon","p":[650,700,1800]},{"n":"Samui Airport to Ban Tai","p":[650,700,1800]},{"n":"Samui Airport to Na Muang","p":[700,750,1800]},{"n":"Samui Airport to Nathon","p":[750,800,2200]},{"n":"Samui Airport to Raja Ferry Pier","p":[850,900,2200]},{"n":"Samui Airport to Taling Ngam","p":[850,900,2200]},{"n":"Samui Airport to Conrad Koh Samui","p":[950,1000,2200]},{"n":"Samui pier (Nathon / Raja Ferry) to hotel, any area","p":[900,950,2200]},{"n":"Stand-by / disposal per hour (minimum 4 hours, per hour rate)","p":[400,450,1000]},{"n":"Samui to Hua Hin","p":[15500,15500,18500]},{"n":"Samui to Bangkok","p":[16500,16500,22000]}]},{"t":"P","region":"Krabi","kind":"tour","title":"Private Combo: Phuket - Krabi + Sightseeing on the Way","note":"Entrance tickets not included. Same rate in either direction.","rows":[{"n":"Phuket to Krabi + Tiger Kingdom 1 hr","p":[2500,2600,2700]},{"n":"Phuket to Krabi + Tiger Park Kathu 1 hr","p":[2500,2600,2700]},{"n":"Phuket to Krabi + Tiger Park Chalong 1 hr","p":[2600,2700,2800]},{"n":"Phuket to Krabi + Dolphin Show","p":[2600,2700,2800]},{"n":"Phuket to Krabi + Lion Land","p":[2600,2700,2800]},{"n":"Phuket to Krabi + Aquaria","p":[2400,2500,2600]},{"n":"Phuket to Krabi + Aqua Circus","p":[2400,2500,2600]},{"n":"Phuket to Krabi + Phuket City Tour 4 hrs","p":[2800,2950,3100]},{"n":"Phuket to Krabi + Phuket City Tour + Big Buddha 5 hrs","p":[3100,3200,3300]},{"n":"Phuket to Krabi + Phuket City Tour 8 hrs","p":[3600,3750,3900]},{"n":"Phuket to Krabi + City Tour, Big Buddha, Tiger Park or Dolphin + Lunch (7 hrs)","p":[3400,3600,3800]},{"n":"Phuket to Krabi via Jungle Tour (Tiger Cave Temple, Emerald Pool, Hot Spring)","p":[4200,4350,4400]},{"n":"Krabi hotel to Phuket Airport via Jungle Tour","p":[3400,3500,3600]},{"n":"Krabi to Patong / Phuket Town via Jungle Tour","p":[4200,4350,4400]},{"n":"Krabi hotel to Phuket hotel via one attraction (Dolphin, Tiger, Hanuman)","p":[2750,2800,2850]}]},{"t":"P","region":"Phuket","kind":"tour","title":"Airport Combo: Phuket Arrival + Sightseeing on the Way","note":"Meet and greet included. To Patong hotel; Kata / Karon / Kamala +50. Tickets not included.","rows":[{"n":"Phuket Airport to Phuket hotel en route Phuket City Tour 4 hrs","p":[1600,1700,1900]},{"n":"Phuket Airport to Phuket hotel en route City Tour + Big Buddha 5 hrs","p":[1800,1900,2000]},{"n":"Phuket Airport to Phuket hotel en route City Tour + Tiger Kingdom 6 hrs","p":[1900,2000,2100]},{"n":"Phuket Airport to Phuket hotel en route Tiger Kingdom (2 hrs waiting)","p":[1150,1200,1300]},{"n":"Phuket Airport to Phuket hotel en route Dolphin Show","p":[1150,1250,1350]},{"n":"Phuket Airport to Phuket hotel en route Rock Beach Swing (2 hrs)","p":[1150,1350,1450]},{"n":"Phuket hotel to Phuket Airport en route Phuket City Tour 4 hrs","p":[1600,1700,1900]},{"n":"Phuket Airport to Krabi hotel en route Phuket City Tour 4 hrs","p":[3500,3600,3700]},{"n":"Phuket Airport to Krabi hotel en route Phuket City Tour + Big Buddha 5 hrs","p":[3750,3850,3950]},{"n":"Phuket Airport to Krabi hotel en route Tiger Kingdom 1 hr","p":[2700,2800,2900]},{"n":"Phuket Airport to Krabi hotel en route Krabi City Tour 4 hrs","p":[2850,2950,3050]},{"n":"Phuket Airport to Krabi hotel en route Krabi Jungle Tour (Tiger Cave, Emerald Pool, Hot Spring)","p":[3400,3500,3600]}]},{"t":"P","region":"Krabi","kind":"tour","title":"Airport Combo: Krabi Arrival + Sightseeing on the Way","note":"Tickets and park fees not included.","rows":[{"n":"Krabi Airport to Ao Nang / Krabi hotel en route Krabi City Tour 4 hrs","p":[1650,1750,1850]},{"n":"Krabi Airport to Ao Nang / Krabi hotel en route Krabi Jungle Tour (Tiger Cave, Emerald Pool, Hot Spring)","p":[2500,2650,2800]},{"n":"Krabi hotel to Krabi Airport en route Krabi City Tour 4 hrs","p":[1650,1750,1850]},{"n":"Krabi Airport to Phuket hotel en route Krabi City Tour 4 hrs","p":[2850,2950,3050]},{"n":"Krabi Airport to Phuket hotel en route Krabi Jungle Tour","p":[4200,4350,4400]},{"n":"Krabi Airport to Phuket hotel en route Phuket City Tour 4 hrs","p":[2800,2950,3100]},{"n":"Krabi Airport to Phuket hotel en route one attraction (Tiger, Dolphin, Hanuman)","p":[2750,2800,2850]}]},{"t":"P","region":"Phuket","kind":"tour","title":"Phuket Private City Tours","note":"Private car with driver, entrance tickets not included","rows":[{"n":"Phuket City Tour 4 hrs","p":[1200,1400,1550]},{"n":"Phuket City Tour + Big Buddha 5 hrs","p":[1450,1600,1750]},{"n":"Phuket City Tour + Tiger + Big Buddha 6 hrs","p":[1750,1800,1850]},{"n":"Phuket Night Safari (3 pm to 9 pm)","p":[2400,2550,2700]},{"n":"Phuket to Krabi Jungle Tour and back to Phuket hotel","p":[5000,5250,5500]}]},{"t":"P","region":"Phuket","kind":"tour","title":"Phuket Attractions and Shows","note":"Transfer only, R/T = round trip. Tickets not included.","rows":[{"n":"Patong - Tiger Kingdom R/T (2 hrs waiting)","p":[800,900,1000]},{"n":"Patong - Andamanda R/T","p":[1000,1100,1200]},{"n":"Karon / Kamala - Andamanda R/T","p":[1200,1300,1400]},{"n":"Patong - Siam Niramit Show R/T","p":[1050,1100,1200]},{"n":"Patong - Fantasea R/T","p":[900,950,1000]},{"n":"Patong - Simon Show","p":[700,800,900]},{"n":"Patong - Dolphin Show R/T","p":[1000,1100,1200]},{"n":"Patong - Tiger Park Chalong R/T","p":[1000,1100,1200]},{"n":"Patong - Tiger Park Kathu R/T","p":[900,950,1000]},{"n":"Patong - Flying Hanuman R/T","p":[1200,1350,1500]},{"n":"Patong - Lion Land R/T","p":[1000,1100,1200]},{"n":"Patong - Lion Land + Dolphin (4 hrs)","p":[1200,1350,1500]},{"n":"Patong - Aquarium Panwa R/T","p":[1400,1500,1600]},{"n":"Patong - Aquaria Central R/T","p":[1200,1300,1400]},{"n":"Phuket - Aquaria R/T","p":[1000,1100,1200]},{"n":"Patong - Hanuman World R/T (max 4 hrs)","p":[1200,1350,1450]},{"n":"Patong - Elephant feeding or trekking (1 hr)","p":[700,850,950]},{"n":"Patong - Upside Down House","p":[1200,1250,1300]},{"n":"Phuket - Upside Down House R/T","p":[1200,1250,1300]},{"n":"Patong - Rock Beach","p":[1200,1400,1600]},{"n":"Phuket hotel - Carnival Magic show - hotel R/T","p":[950,1050,1150]}]},{"t":"P","region":"Krabi","kind":"tour","title":"Krabi Private Tours","note":"Entrance and national park fees not included","rows":[{"n":"Ao Nang / Klong Muang / Tub Kaek City Tour 4 hrs","p":[1300,1350,1450]},{"n":"Krabi Town City Tour 4 hrs","p":[1200,1350,1500]},{"n":"Krabi Jungle Tour, back to Krabi hotel","p":[2300,2500,2650]}]},{"t":"S","region":"Samui","kind":"tour","title":"Koh Samui Private Tour","note":"Entrance fees not included","rows":[{"n":"Samui Island Tour 4 hrs, private (hotel pickup and return)","p":[1800,2000,4000]}]},{"t":"J","region":"Samui","kind":"tr","title":"SIC Transfers (Join Bus + Boat)","note":"Per person","rows":[{"n":"Phuket to Samui, SIC bus + boat (Lomprayah)","p":[1450,1450]},{"n":"Samui to Phuket, SIC bus + boat","p":[1450,1450]},{"n":"Krabi to Samui, SIC bus + boat","p":[1150,1150]},{"n":"Samui to Krabi, SIC bus + boat","p":[1150,1150]},{"n":"Donsak to Samui ferry ticket, one way","p":[220,220],"r":"No transfer"}]},{"t":"J","region":"Phuket","kind":"tr","title":"Phi Phi Ferries and Speedboats","note":"Per person, join basis","rows":[{"n":"Phuket - Phi Phi (Tonsai), ferry, each way","p":[550,500],"r":"Standard seat, SIC"},{"n":"Phuket - Phi Phi (Laem Tong), ferry, each way","p":[800,750],"r":"Standard seat, SIC"},{"n":"Ao Nang - Phi Phi (Tonsai), ferry, each way","p":[500,350],"r":"Standard seat, SIC"},{"n":"Ao Nang - Phi Phi (Laem Tong), ferry, each way","p":[750,600],"r":"Standard seat, SIC"},{"n":"Phuket - Phi Phi (Tonsai), speedboat, each way","p":[800,650],"r":"Infant 250"},{"n":"Phuket - Phi Phi (Laem Tong), speedboat, each way","p":[1000,850],"r":"Infant 250"},{"n":"Ao Nang - Phi Phi (Tonsai), speedboat, each way","p":[850,450],"r":"Infant 250"},{"n":"Ao Nang - Phi Phi (Laem Tong), speedboat, each way","p":[1000,800],"r":"Infant 250"},{"n":"Railay - Phi Phi (Tonsai), speedboat, each way","p":[700,500],"r":"Infant 250, no land transfer"},{"n":"Railay - Phi Phi (Laem Tong), speedboat, each way","p":[900,750],"r":"Infant 250, no land transfer"}]},{"t":"J","region":"Phuket","kind":"tour","title":"Phuket City Tours (SIC)","note":"Per person, join basis. Sat-Sun night market with afternoon pickup.","rows":[{"n":"Phuket City Tour Program 1: Big Buddha, Chalong Temple, cashew nut factory, honey bee farm, Old Town, souvenir shop","p":[400,350]},{"n":"Phuket City Tour Program 2: Big Buddha, Chalong Temple, Promthep Cape, Brahma shrine, elephant photo, cashew nut, honey bee farm","p":[450,400]},{"n":"Phuket City Tour Program 3: Big Buddha, Chalong Temple, elephant trekking + photo, cashew nut, honey bee farm","p":[650,600]},{"n":"Phuket City Tour Program 4: Big Buddha, snake show, monkey show, elephant trekking + photo, Chalong Temple, cashew nut, honey bee farm","p":[1050,1000]},{"n":"Phuket City Tour Program 5: Big Buddha, Chalong Temple, elephant trekking + photo, cashew nut, honey bee farm, ATV 30 min","p":[1000,900]},{"n":"Phuket City Tour Program 6: Big Buddha, Chalong Temple, elephant trekking + photo, cashew nut, honey bee farm, tiger photo","p":[1000,900]},{"n":"Phuket City Tour Program 7: Big Buddha, Chalong Temple, elephant trekking + photo, cashew nut, honey bee farm, tiger photo (extended)","p":[1200,1100]}]},{"t":"J","region":"Phuket","kind":"tour","title":"Phuket Island Tours","note":"Per person, join basis with SIC transfer unless stated. Maya Bay closes every year 1 August – 30 September for rehabilitation; Phi Phi tours skip it then","rows":[{"n":"Phi Phi by speedboat","p":[750,700],"r":"Park fee extra: adult 400 / child 200","fee":[400,200]},{"n":"Phi Phi by big boat (Sea Angel)","p":[800,750],"r":"Park fee extra: adult 400 / child 200","fee":[400,200]},{"n":"Phi Phi by speedboat / big boat (Sea Angel)","p":[900,800],"r":"Park fee extra: adult 400 / child 200","fee":[400,200]},{"n":"Phi Phi by big boat, silver seat","p":[1400,1100],"r":"Park fee included"},{"n":"Phi Phi by big boat, gold seat","p":[2000,1700],"r":"Park fee included"},{"n":"Phi Phi + Bamboo by power catamaran (Sawanu)","p":[2200,1900],"r":"Park fee included"},{"n":"Phi Phi + Khai by power catamaran (Sawanu)","p":[1950,1800],"r":"Park fee included"},{"n":"Phi Phi by catamaran (Indigo or Moonlight)","p":[3750,3350],"r":"Park fee included"},{"n":"Phi Phi by Dream Voyager","p":[2600,2500],"r":"Park fee included"},{"n":"James Bond by big boat + canoe","p":[750,700],"r":"Park fee extra: adult 300 / child 150","fee":[300,150]},{"n":"James Bond by speedboat","p":[850,800],"r":"Park fee extra: adult 300 / child 150","fee":[300,150]},{"n":"James Bond by longtail","p":[650,550],"r":"Park fee extra: adult 300 / child 150","fee":[300,150]},{"n":"James Bond by power catamaran (Sawanu)","p":[2200,1950],"r":"Park fee included"},{"n":"James Bond by Seanery","p":[3750,3400],"r":"All inclusive"},{"n":"James Bond by Star Light","p":[3000,2900]},{"n":"Banana + Racha Yai by Rhapsody","p":[3200,2800]},{"n":"Coral Island by speedboat, half day","p":[750,550]},{"n":"Coral Island by speedboat, full day","p":[850,650]},{"n":"Coral + Racha by speedboat","p":[1000,800],"r":"Not every day"},{"n":"Coral day trip + scuba 1 dive (video & photos)","p":[1800,1800]},{"n":"Coral day trip + scuba 2 dives (video & photos)","p":[2800,2800]},{"n":"Half-day sunset by catamaran","p":[1200,1000]},{"n":"Melody sunset cruise","p":[1950,1750]},{"n":"James Bond + Phi Phi, 2 days 1 night","p":[4700,4700]}]},{"t":"J","region":"Phuket","kind":"tour","title":"Phuket Land Activities","note":"Per person","rows":[{"n":"Elephant trekking 30 min","p":[400,400]},{"n":"Elephant sanctuary half day, no transfer","p":[1300,1200]},{"n":"Elephant sanctuary half day, SIC transfer","p":[1350,1250]},{"n":"Elephant sanctuary feed and shower, no transfer","p":[850,800]},{"n":"Elephant sanctuary feed and shower, SIC transfer","p":[900,850]},{"n":"ATV 30 min, rider / passenger","p":[500,450],"r":"Adult = rider, child = passenger"},{"n":"ATV 60 min, rider / passenger","p":[900,850],"r":"Adult = rider, child = passenger"},{"n":"Rafting OH1: Monkey Cave temple, rafting 5 km, lunch, jungle walk to waterfall","p":[850,750],"r":"Flying fox currently closed"},{"n":"Rafting OH2: OH1 + elephant trekking","p":[950,850]},{"n":"Rafting OH3: OH1 + ATV 30 min","p":[1050,950]},{"n":"Rafting OH4: OH1 + elephant trekking + ATV","p":[1150,1050]},{"n":"Khao Sok Cheow Lan (Tue, Thu, Sat)","p":[2800,1800],"r":"Minimum 4 pax"},{"n":"Khao Sok + Samet Nang She (Mon, Wed, Fri)","p":[2300,1600],"r":"Minimum 4 pax"}]},{"t":"J","region":"Phuket","kind":"tour","title":"Hanuman World and Flying Hanuman","note":"Per person","rows":[{"n":"Hanuman World A+","p":[2550,2550]},{"n":"Hanuman World B+","p":[2100,2100]},{"n":"Hanuman World C+","p":[1850,1850]},{"n":"Hanuman World D+","p":[1500,1500]},{"n":"Luge 2 rounds + World A+","p":[3100,3100]},{"n":"Luge 2 rounds + World B+","p":[2750,2750]},{"n":"Luge 2 rounds + World C+","p":[2400,2400]},{"n":"Luge 2 rounds + World D+","p":[1950,1950]},{"n":"Zipline 32 platforms","p":[2100,2100]},{"n":"Zipline 18 platforms","p":[1650,1650]},{"n":"Zipline 10 platforms","p":[1150,1150]},{"n":"Luge 1 round","p":[575,575]},{"n":"Luge 2 rounds","p":[650,650]},{"n":"Luge 3 rounds","p":[750,750]},{"n":"Zipline 10 platforms + luge 1 ride + lunch","p":[1950,1950]},{"n":"Flying Hanuman FH1","p":[2400,2400]},{"n":"Flying Hanuman FH2","p":[1850,1850]},{"n":"Flying Hanuman FH3","p":[1450,1450]},{"n":"SD1 Plus: FH2 + Hanuman World (28 platforms, roller, skywalk, luge)","p":[2850,2850]},{"n":"SD2 Plus: FH2 (28 platforms) + lunch","p":[1950,1950]},{"n":"SD3 Plus: FH2 (28 platforms) + ATV 30 min","p":[2250,2250]},{"n":"SD4 Plus: FH2 + elephant feeding + zipline 28 platforms","p":[2250,2250]},{"n":"SD5 Plus: FH2 + ATV 30 min + elephant feeding","p":[2850,2850]},{"n":"SD1: FH3 + Hanuman World zipline 12 platforms, roller, skywalk, luge 2 rides","p":[2550,2550]},{"n":"SD2: FH3 (12 platforms) + lunch","p":[1600,1600]},{"n":"SD3: FH3 (12 platforms) + ATV 30 min","p":[1950,1950]},{"n":"SD4: FH3 + elephant feeding + 12 platforms","p":[1950,1950]},{"n":"SD5: FH3 + elephant feeding + zipline 12 platforms + ATV 30 min","p":[2500,2500]}]},{"t":"J","region":"Krabi","kind":"tour","title":"Krabi Tours and Activities","note":"Per person, join basis. Phi Phi trips skip Maya Bay during its yearly closure, 1 August – 30 September","rows":[{"n":"4 Islands by longtail","p":[450,400],"r":"Park fee extra: adult 200 / child 100","fee":[200,100]},{"n":"4 Islands by speedboat","p":[600,550],"r":"Park fee extra: adult 200 / child 100","fee":[200,100]},{"n":"7 Islands by longtail","p":[750,750],"r":"Park fee extra: adult 200 / child 100","fee":[200,100]},{"n":"7 Islands by speedboat","p":[750,750],"r":"Park fee extra: adult 200 / child 100","fee":[200,100]},{"n":"Phi Phi + 4 Islands sunset by speedboat","p":[1800,1700],"r":"Park fee extra: adult 400 / child 200","fee":[400,200]},{"n":"Phi Phi + Bamboo by speedboat","p":[900,800],"r":"Park fee extra: adult 400 / child 200","fee":[400,200]},{"n":"Hong Island by speedboat","p":[750,700],"r":"Park fee extra: adult 300 / child 150","fee":[300,150]},{"n":"Hong Island by longtail","p":[700,650],"r":"Park fee extra: adult 300 / child 150","fee":[300,150]},{"n":"4 Islands by Sawanu","p":[1300,1050],"r":"Park fee included"},{"n":"Hong Island by Sawanu","p":[1600,1350],"r":"Park fee included"},{"n":"Phi Phi + Bamboo by Sawanu","p":[2200,1800],"r":"Park fee included"},{"n":"Jungle Tour, join (Emerald Pool, Hot Spring, Tiger Cave Temple)","p":[750,750],"r":"Park fee extra: adult 650 / child 350","fee":[650,350]},{"n":"Jungle Tour, join (Hot Spring, Emerald Pool, kayak at Klong Root)","p":[1600,1300],"r":"Fees included"},{"n":"Elephant sanctuary half day (feed, shower, mud spa, bathing, herbal medicine, Thai lunch)","p":[1300,1250]},{"n":"Elephant sanctuary feed and shower","p":[800,750]},{"n":"ATV 30 min","p":[600,500]},{"n":"ATV 60 min","p":[1000,800]},{"n":"Ao Thalane kayak","p":[700,600]},{"n":"Jurassic World (Klong Root) kayaking","p":[500,450]},{"n":"Elephant trekking 30 min","p":[400,400]},{"n":"Scuba dive (discover)","p":[3700,3700]},{"n":"Scuba dive, with licence","p":[2700,2700]}]},{"t":"J","region":"Samui","kind":"tour","title":"Koh Samui Tours","note":"Per person, join basis","rows":[{"n":"Jungle Safari","p":[1100,1000]},{"n":"Ang Thong by big boat","p":[1100,1050],"r":"Park fee extra: adult 300 / child 150. Kayak 200 extra","fee":[300,150]},{"n":"Ang Thong by speedboat","p":[1600,1550],"r":"Park fee extra: adult 300 / child 150. Kayak 200 extra","fee":[300,150]},{"n":"Pig Island by speedboat","p":[1550,1500],"r":"Park fee extra: adult 300 / child 150","fee":[300,150]},{"n":"Koh Tao + Koh Nang Yuan by speedboat","p":[1600,1550],"r":"Park fee extra: adult 250 / child 150","fee":[250,150]},{"n":"Full Moon Party by speedboat, round trip, join","p":[1350,1350],"r":"Per person"}]}]};
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const KEY = 'kanom-kit-' + DATA.mode;
+
+/* flatten services */
+const SVC = [];
+DATA.sections.forEach((s, si) => s.rows.forEach((r, ri) => SVC.push({id: si + '.' + ri, sec: s, ...r})));
+const byId = Object.fromEntries(SVC.map(x => [x.id, x]));
+$('#st-svc').textContent = SVC.length;
+
+/* ---------- tabs ---------- */
+const VIEWS = ['about', 'rates', 'builder', 'terms'];
+function route(){
+  let v = location.hash.slice(1);
+  if (v === 'print'){
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.body.classList.add('printing');
+    VIEWS.forEach(n => { $('#v-' + n).hidden = n === 'builder'; });
+    return;
+  }
+  if (!VIEWS.includes(v)) v = 'about';
+  VIEWS.forEach(n => { $('#v-' + n).hidden = n !== v; });
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+route();
+
+/* ---------- rate sheet ---------- */
+const REG = ['All', 'Phuket', 'Krabi', 'Samui'];
+const KINDS = [['all', 'All services'], ['P', 'Private'], ['J', 'Join / per person']];
+let fReg = 'All', fKind = 'all';
+function chipRow(el, items, cur, set){
+  el.innerHTML = items.map(([v, l]) => `<button type="button" class="chip" aria-pressed="${v === cur}" data-v="${esc(v)}">${esc(l)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (b){ set(b.dataset.v); } };
+}
+function drawChips(){
+  chipRow($('#regions'), REG.map(r => [r, r]), fReg, v => { fReg = v; drawChips(); drawRates(); });
+  chipRow($('#kinds'), KINDS, fKind, v => { fKind = v; drawChips(); drawRates(); });
+}
+function cols(s){
+  if (s.t === 'P') return ['Sedan (1–3)', 'SUV on request (max 4)', 'Van (4–10)'];
+  if (s.t === 'S') return ['Van 10 seats', 'VIP Commuter', 'Alphard VIP'];
+  return ['Adult', 'Child'];
+}
+function drawRates(){
+  const q = $('#q').value.trim().toLowerCase();
+  let html = '';
+  DATA.sections.forEach((s, si) => {
+    if (fReg !== 'All' && s.region !== fReg) return;
+    if (fKind !== 'all' && (fKind === 'J') !== (s.t === 'J')) return;
+    const rows = s.rows.map((r, ri) => ({r, id: si + '.' + ri})).filter(({r}) => !q || (r.n + ' ' + s.title).toLowerCase().includes(q));
+    if (!rows.length) return;
+    const c = cols(s);
+    html += `<div class="sect"><div class="sect-h"><h3>${esc(s.title)}</h3><span class="tag ${s.t === 'J' ? 'join' : ''}">${s.t === 'J' ? 'per person' : 'per vehicle'}</span>${s.note ? `<span class="note">${esc(s.note)}</span>` : ''}</div>
+      <div class="tbl"><table><thead><tr><th>Service</th>${c.map(x => `<th>${x}</th>`).join('')}<th></th></tr></thead><tbody>` +
+      rows.map(({r, id}) => `<tr><td>${esc(r.n)}${r.k ? '<span class="kgm">KGM RATE</span>' : ''}${r.r ? `<span class="rm">${esc(r.r)}</span>` : ''}</td>${r.p.map(v => `<td class="p">${v ? fmt(v) : '–'}</td>`).join('')}<td><button type="button" class="add" data-add="${id}" aria-label="Add ${esc(r.n)} to package">+ trip</button></td></tr>`).join('') +
+      `</tbody></table></div></div>`;
+  });
+  $('#ratelist').innerHTML = html || '<div class="empty">No service matches. Try a place name like Patong or Ao Nang.</div>';
+}
+$('#q').addEventListener('input', drawRates);
+$('#ratelist').addEventListener('click', e => {
+  const b = e.target.closest('[data-add]'); if (!b) return;
+  if (!state.days.length) addDay();
+  state.days[state.days.length - 1].items.push(newItem(b.dataset.add));
+  save(); drawBuilder(); toast('Added to the last day of your package');
+});
+drawChips(); drawRates();
+
+/* ---------- builder ---------- */
+const VEH_P = ['Sedan', 'SUV (on request)', 'Van'];
+const VEH_S = ['Van 10 seats', 'VIP Commuter', 'Alphard VIP'];
+const PRESETS = [
+  {name: 'Phuket Explorer', sub: '4 days · 3 nights', title: 'Phuket Explorer', days: [
+    ['Phuket|Phuket Airport to Patong'], ['Phuket|Phi Phi by speedboat'], ['Phuket|Phuket City Tour Program 2'], ['Phuket|Patong to Phuket Airport']]},
+  {name: 'Phuket + Krabi Classic', sub: '6 days · 5 nights', title: 'Phuket & Krabi Classic', days: [
+    ['Phuket|Phuket Airport to Patong'], ['Phuket|Phi Phi by big boat (Sea Angel)'], ['Phuket|James Bond by big boat + canoe'],
+    ['Krabi|Phuket to Krabi + Phuket City Tour + Big Buddha 5 hrs'], ['Krabi|4 Islands by longtail'], ['Krabi|Ao Nang to Phuket Airport']]},
+  {name: 'Krabi Escape', sub: '4 days · 3 nights', title: 'Krabi Escape', days: [
+    ['Krabi|Krabi Airport to Ao Nang'], ['Krabi|4 Islands by speedboat'], ['Krabi|Jungle Tour, join (Emerald Pool'], ['Krabi|Ao Nang to Krabi Airport']]},
+  {name: 'Phuket Adventure', sub: '5 days · 4 nights', title: 'Phuket Adventure', days: [
+    ['Phuket|Phuket Airport to Phuket hotel en route Phuket City Tour 4 hrs'], ['Phuket|Rafting OH4'], ['Phuket|Hanuman World C+', 'Phuket|Patong - Hanuman World R/T'],
+    ['Phuket|Coral Island by speedboat, half day'], ['Phuket|Patong to Phuket Airport']]},
+  {name: 'Samui Island Days', sub: '4 days · 3 nights', title: 'Koh Samui Island Days', days: [
+    ['Samui|Samui Airport to Chaweng'], ['Samui|Ang Thong by big boat'], ['Samui|Samui Island Tour 4 hrs'], ['Samui|Samui Airport to Chaweng']]}
+];
+function findSvc(key){
+  const [reg, name] = key.split('|');
+  return SVC.find(x => x.sec.region === reg && x.n.startsWith(name));
+}
+function today(){ const d = new Date(); d.setDate(d.getDate() + 14); return d.toISOString().slice(0, 10); }
+let state = store.get(KEY, null);
+if (!state || !Array.isArray(state.days)) state = null;
+function blankState(){ return {title: '', start: today(), ad: 2, ch: 0, inf: 0, fee: '1', mType: 'pct', mVal: 20, cur: 'THB', rate: '', days: []}; }
+function loadPreset(p){
+  const keep = state || blankState();
+  state = {...keep, title: p.title, days: p.days.map(list => ({items: list.map(findSvc).filter(Boolean).map(s => newItem(s.id))}))};
+  save(); syncInputs(); drawBuilder();
+}
+function newItem(id){ return {id, veh: 'auto'}; }
+function addDay(){ state.days.push({items: []}); }
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button type="button" class="preset" data-p="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button>`).join('');
+$('#presets').onclick = e => { const b = e.target.closest('[data-p]'); if (b){ loadPreset(PRESETS[+b.dataset.p]); toast('Loaded ' + PRESETS[+b.dataset.p].name); } };
+
+const inputs = {title: '#b-title', start: '#b-start', ad: '#b-ad', ch: '#b-ch', inf: '#b-in', fee: '#b-fee', mType: '#m-type', mVal: '#m-val', cur: '#c-cur', rate: '#c-rate'};
+function syncInputs(){ if (!state) return; for (const k in inputs) $(inputs[k]).value = state[k] ?? ''; }
+for (const k in inputs) $(inputs[k]).addEventListener('input', e => {
+  const num = ['ad', 'ch', 'inf', 'mVal'].includes(k);
+  state[k] = num ? Math.max(0, +e.target.value || 0) : e.target.value;
+  save(); drawBuilder(true);
+});
+syncInputs();
+
+function save(){ store.set(KEY, state); }
+function dayDate(i){
+  if (!state.start) return null;
+  const d = new Date(state.start + 'T00:00:00'); d.setDate(d.getDate() + i); return d;
+}
+function isPeak(d){ if (!d) return false; const m = d.getMonth(), dd = d.getDate(); return (m === 11 && dd >= 24) || (m === 0 && dd <= 5); }
+function autoVeh(s, pax){
+  if (s.sec.t === 'S') return {v: 0, n: Math.max(1, Math.ceil(pax / 10))};
+  if (pax <= 3) return {v: 0, n: 1};
+  return {v: 2, n: Math.ceil(pax / 10)};
+}
+function price(it, d){
+  const s = byId[it.id]; if (!s) return null;
+  const ad = state.ad, ch = state.ch, inf = state.inf, pax = ad + ch + inf;
+  const out = {s, peak: false, desc: '', cost: 0};
+  if (s.sec.t === 'J'){
+    const a = s.p[0] || 0, c = s.p[1] || s.p[0] || 0;
+    out.cost = ad * a + ch * c;
+    if (/infant\s*250/i.test(s.r || '')) out.cost += inf * 250;
+    out.desc = `${ad} adult${ad === 1 ? '' : 's'}${ch ? ` + ${ch} child${ch === 1 ? '' : 'ren'}` : ''}, join`;
+    if (s.fee){
+      if (state.fee === '1'){ out.cost += ad * s.fee[0] + ch * s.fee[1]; out.feeIn = true; }
+      else out.feeOut = true;
+    }
+  } else {
+    let v, n;
+    if (it.veh === 'auto'){ ({v, n} = autoVeh(s, pax)); }
+    else { v = +it.veh; n = s.sec.t === 'S' ? Math.ceil(pax / (v === 2 ? 6 : 10)) : Math.ceil(pax / [3, 4, 10][v]); n = Math.max(1, n); }
+    let unit = s.p[v];
+    out.peak = s.sec.kind === 'tr' && isPeak(d);
+    if (out.peak) unit *= 2;
+    out.cost = unit * n; out.v = v; out.n = n;
+    out.desc = `${n > 1 ? n + ' × ' : ''}${(s.sec.t === 'S' ? VEH_S : VEH_P)[v]}, private`;
+  }
+  out.season = seasonNote(s, d);
+  return out;
+}
+function seasonNote(s, d){
+  if (!d) return '';
+  const m = d.getMonth(), dd = d.getDate(), t = s.n.toLowerCase();
+  if (t.includes('similan') && ((m > 4 && m < 9) || (m === 4 && dd > 15) || (m === 9 && dd < 15))) return 'Similan closed on this date (open 15 Oct – 15 May)';
+  if (t.includes('phi phi') && (m === 7 || m === 8)) return 'Maya Bay closed 1 Aug – 30 Sep';
+  return '';
+}
+const DAYNAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dstr = d => d ? `${DAYNAMES[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}` : '';
+
+function drawBuilder(totalsOnly){
+  let net = 0;
+  const lines = [];
+  const daysHtml = state.days.map((day, di) => {
+    const d = dayDate(di);
+    let anyPeak = false;
+    const items = day.items.map((it, ii) => {
+      const p = price(it, d); if (!p) return '';
+      net += p.cost; if (p.peak) anyPeak = true;
+      lines.push({di, d, p});
+      const s = p.s;
+      const vehSel = s.sec.t === 'J' ? '' :
+        `<select data-veh="${di}.${ii}" aria-label="Vehicle"><option value="auto"${it.veh === 'auto' ? ' selected' : ''}>Auto vehicle</option>${(s.sec.t === 'S' ? VEH_S : VEH_P).map((v, i) => `<option value="${i}"${it.veh == i ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+      return `<div class="item"><div style="min-width:0"><div class="nm">${esc(s.n)}${s.k ? '<span class="kgm">KGM</span>' : ''}</div>
+        <div class="meta"><span>${esc(p.desc)}</span>${vehSel}${p.peak ? '<span class="pk">peak ×2</span>' : ''}${p.season ? `<span class="pk">${esc(p.season)}</span>` : ''}${p.feeIn ? '<span>park fee included</span>' : ''}${p.feeOut ? '<span>park fee paid on the day</span>' : ''}</div></div>
+        <div class="amt num">฿ ${fmt(p.cost)}</div><button type="button" class="x" data-del="${di}.${ii}" aria-label="Remove">✕</button></div>`;
+    }).join('');
+    return `<div class="day"><div class="day-h"><b>Day ${di + 1}</b><span>${dstr(d)}</span>${anyPeak ? '<span class="pk">peak season</span>' : ''}<button type="button" class="x" data-delday="${di}" aria-label="Remove day ${di + 1}">✕</button></div>
+      ${items}<div class="picker"><input data-pick="${di}" placeholder="+ Add a service: type Phi Phi, Patong, ATV…" aria-label="Add a service to day ${di + 1}" autocomplete="off"></div></div>`;
+  }).join('');
+  if (!totalsOnly) $('#days').innerHTML = daysHtml || '<div class="card empty">No days yet. Pick a ready trip above or add a day.</div>';
+  else {
+    // refresh amounts without losing focus
+    const tmp = document.createElement('div'); tmp.innerHTML = daysHtml;
+    const old = $('#days').querySelectorAll('.day'); const nw = tmp.querySelectorAll('.day');
+    if (old.length === nw.length){ old.forEach((o, i) => { o.querySelector('.day-h').innerHTML = nw[i].querySelector('.day-h').innerHTML; o.querySelectorAll('.item').forEach((it, j) => { const n = nw[i].querySelectorAll('.item')[j]; if (n) it.innerHTML = n.innerHTML; }); }); }
+    else $('#days').innerHTML = daysHtml;
+  }
+  const guests = state.ad + state.ch;
+  const mark = state.mType === 'pct' ? net * (state.mVal / 100) : state.mVal * guests;
+  const sell = net + mark;
+  const rate = parseFloat(state.rate);
+  const conv = state.cur !== 'THB' && rate > 0;
+  const money = n => conv ? `${state.cur} ${fmt(n * rate)}` : `THB ${fmt(n)}`;
+  $('#t-net').textContent = 'THB ' + fmt(net);
+  $('#t-sell').firstChild.textContent = money(sell);
+  $('#t-pp').textContent = guests ? money(sell / guests) : '–';
+  $('#t-profit').textContent = money(mark);
+  if (state.cur !== 'THB' && !(rate > 0)) $('#t-sell').firstChild.textContent = 'THB ' + fmt(sell);
+
+  // guest quote
+  const nights = Math.max(0, state.days.length - 1);
+  let q = `${state.title || 'Your Thailand trip'}\n${state.days.length} days / ${nights} nights · ${state.ad} adult${state.ad === 1 ? '' : 's'}${state.ch ? `, ${state.ch} child${state.ch === 1 ? '' : 'ren'}` : ''}${state.inf ? `, ${state.inf} infant${state.inf === 1 ? '' : 's'}` : ''}\n\n`;
+  state.days.forEach((day, di) => {
+    const d = dayDate(di);
+    q += `Day ${di + 1}${d ? ' · ' + dstr(d) : ''}\n`;
+    const ls = lines.filter(l => l.di === di);
+    if (!ls.length) q += '• Free day at leisure\n';
+    ls.forEach(({p}) => { q += `• ${p.s.n.replace(/\s*\(per hour rate\)/i, '')} (${p.s.sec.t === 'J' ? 'shared tour' : 'private ' + (p.s.sec.t === 'S' ? VEH_S : VEH_P)[p.v].replace(' (on request)', '').toLowerCase()})\n`; });
+    q += '\n';
+  });
+  q += `Price: ${money(sell)} for the group`;
+  if (guests) q += ` (${money(sell / guests)} per person)`;
+  q += `\n\nIncludes: the transfers and tours above with hotel pickup${lines.some(l => /^Phuket Airport to/.test(l.p.s.n)) ? ', airport meet and greet in Phuket' : ''}.`;
+  const feeOut = lines.some(l => l.p.feeOut), feeIn = lines.some(l => l.p.feeIn);
+  q += `\nNot included: flights, hotels, meals and entrance tickets unless mentioned${feeOut ? ', national park fees (paid in cash on the day)' : ''}.`;
+  if (feeIn) q += `\nNational park fees are included.`;
+  if (lines.some(l => l.p.peak)) q += `\nPeak season dates (24 Dec – 5 Jan) are priced in.`;
+  $('#quote').textContent = q;
+}
+if (!state){ state = blankState(); loadPreset(PRESETS[1]); } else { syncInputs(); drawBuilder(); }
+
+/* picker */
+let pickOpen = null;
+function closePick(){ if (pickOpen){ pickOpen.remove(); pickOpen = null; } }
+$('#days').addEventListener('input', e => {
+  const inp = e.target.closest('[data-pick]'); if (!inp) return;
+  closePick();
+  const q = inp.value.trim().toLowerCase(); if (q.length < 2) return;
+  const words = q.split(/\s+/);
+  const hits = SVC.filter(s => { const t = (s.n + ' ' + s.sec.title + ' ' + s.sec.region).toLowerCase(); return words.every(w => t.includes(w)); }).slice(0, 14);
+  const box = document.createElement('div'); box.className = 'res';
+  box.innerHTML = hits.length ? hits.map(s => `<button type="button" data-pickid="${s.id}" data-day="${inp.dataset.pick}">${esc(s.n)}<span>${s.sec.t === 'J' ? '฿' + fmt(s.p[0]) + ' pp' : '฿' + fmt(s.p[0]) + '+'}</span></button>`).join('') : '<div class="empty" style="padding:14px">No match</div>';
+  inp.parentNode.appendChild(box); pickOpen = box;
+});
+$('#days').addEventListener('click', e => {
+  const t = e.target;
+  const pk = t.closest('[data-pickid]');
+  if (pk){ state.days[+pk.dataset.day].items.push(newItem(pk.dataset.pickid)); closePick(); save(); drawBuilder(); return; }
+  const del = t.closest('[data-del]');
+  if (del){ const [a, b] = del.dataset.del.split('.').map(Number); state.days[a].items.splice(b, 1); save(); drawBuilder(); return; }
+  const dd = t.closest('[data-delday]');
+  if (dd){ state.days.splice(+dd.dataset.delday, 1); save(); drawBuilder(); }
+});
+$('#days').addEventListener('change', e => {
+  const s = e.target.closest('[data-veh]'); if (!s) return;
+  const [a, b] = s.dataset.veh.split('.').map(Number); state.days[a].items[b].veh = s.value; save(); drawBuilder();
+});
+document.addEventListener('click', e => { if (pickOpen && !e.target.closest('.picker')) closePick(); });
+$('#addday').onclick = () => { addDay(); save(); drawBuilder(); };
+$('#clear').onclick = () => { const k = state; state = {...blankState(), mType: k.mType, mVal: k.mVal, cur: k.cur, rate: k.rate, days: [{items: []}]}; save(); syncInputs(); drawBuilder(); };
+$('#copy').onclick = () => {
+  const txt = $('#quote').textContent;
+  navigator.clipboard.writeText(txt).then(() => toast('Quote copied. Paste it in WhatsApp.'), () => {
+    const r = document.createRange(); r.selectNodeContents($('#quote')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast('Selected. Press Copy on your device.');
+  });
+};
+let tt;
+function toast(m){ let t = $('.toast'); if (!t){ t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 2200); }
+
+/* ---------- hero scene (canvas) ---------- */
+(function scene(){
+  const c = $('#scene'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const sky = g.createLinearGradient(0, 0, 0, H * .62);
+  sky.addColorStop(0, '#1b1f4b'); sky.addColorStop(.6, '#7a2d6e'); sky.addColorStop(1, '#f08a6a');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#ffd9a0'; g.beginPath(); g.arc(W * .62, H * .52, 70, 0, Math.PI * 2); g.fill();
+  // karsts
+  const karst = (x, w, h, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, H * .62); g.bezierCurveTo(x, H * .62 - h, x + w * .15, H * .62 - h * 1.05, x + w * .5, H * .62 - h); g.bezierCurveTo(x + w * .85, H * .62 - h * 1.02, x + w, H * .62 - h * .8, x + w, H * .62); g.fill(); };
+  karst(-30, 200, 230, '#2a2560'); karst(150, 120, 150, '#3a2f6e'); karst(560, 170, 260, '#2a2560'); karst(700, 150, 170, '#3a2f6e');
+  g.fillStyle = '#2f9a7d'; [[40, 230], [600, 260], [210, 150]].forEach(([x, h]) => { g.beginPath(); g.ellipse(x + 50, H * .62 - h + 8, 46, 14, 0, 0, Math.PI * 2); g.fill(); });
+  // sea
+  const sea = g.createLinearGradient(0, H * .62, 0, H * .8);
+  sea.addColorStop(0, '#2a3f7a'); sea.addColorStop(1, '#1b1f4b');
+  g.fillStyle = sea; g.fillRect(0, H * .62, W, H * .2);
+  g.strokeStyle = 'rgba(255,217,160,.5)'; g.lineWidth = 3;
+  for (let i = 0; i < 7; i++){ const y = H * .64 + i * 12, w = 120 - i * 12; g.beginPath(); g.moveTo(W * .62 - w / 2, y); g.lineTo(W * .62 + w / 2, y); g.stroke(); }
+  // longtail
+  g.fillStyle = '#e6267a'; g.beginPath(); g.moveTo(250, H * .69); g.lineTo(380, H * .69); g.quadraticCurveTo(400, H * .66, 410, H * .63); g.lineTo(395, H * .7); g.quadraticCurveTo(320, H * .72, 260, H * .71); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(275, H * .69); g.lineTo(275, H * .655); g.lineTo(345, H * .655); g.lineTo(345, H * .69); g.stroke();
+  // road
+  g.fillStyle = '#12153a'; g.fillRect(0, H * .8, W, H * .2);
+  g.fillStyle = '#e8e6f5'; for (let x = 10; x < W; x += 70) g.fillRect(x, H * .9, 36, 5);
+  // van
+  const vx = 470, vy = H * .8 - 6;
+  g.fillStyle = '#7cc8ae'; g.beginPath(); g.roundRect(vx, vy - 62, 190, 62, [18, 30, 6, 6]); g.fill();
+  g.fillStyle = '#1b1f4b'; g.beginPath(); g.roundRect(vx + 12, vy - 52, 120, 22, 5); g.fill();
+  g.beginPath(); g.roundRect(vx + 140, vy - 52, 36, 22, [5, 14, 5, 5]); g.fill();
+  g.fillStyle = '#e6267a'; g.fillRect(vx, vy - 18, 190, 6);
+  g.fillStyle = '#0b0d26'; [vx + 40, vx + 150].forEach(x => { g.beginPath(); g.arc(x, vy, 16, 0, Math.PI * 2); g.fill(); });
+  g.fillStyle = '#c9c7e0'; [vx + 40, vx + 150].forEach(x => { g.beginPath(); g.arc(x, vy, 6, 0, Math.PI * 2); g.fill(); });
+  g.fillStyle = '#ffffff'; g.font = '700 15px "Bricolage Grotesque", sans-serif'; g.fillText('kanom', vx + 16, vy - 22);
+  // stars
+  g.fillStyle = 'rgba(255,255,255,.8)'; [[80, 50], [180, 90], [330, 40], [460, 80], [700, 60], [760, 120], [620, 30]].forEach(([x, y]) => g.fillRect(x, y, 2, 2));
+})();
+
+/* ---------- sample ticket ---------- */
+(function ticket(){
+  const c = $('#tk-scene'); if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, hz = H * .62;
+  const sky = g.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, '#3b1f5e'); sky.addColorStop(.55, '#b4407e'); sky.addColorStop(1, '#f59a6b');
+  g.fillStyle = sky; g.fillRect(0, 0, W, hz);
+  g.fillStyle = '#ffe3a3'; g.beginPath(); g.arc(W * .52, hz, 70, Math.PI, 0); g.fill();
+  const rock = (x, w, h, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, hz); g.lineTo(x + w * .08, hz - h * .85); g.quadraticCurveTo(x + w * .5, hz - h * 1.08, x + w * .92, hz - h * .9); g.lineTo(x + w, hz); g.fill(); g.fillStyle = '#3f8f5f'; g.beginPath(); g.ellipse(x + w * .5, hz - h * .95, w * .42, 12, 0, 0, Math.PI * 2); g.fill(); };
+  rock(-20, 150, 150, '#33285e'); rock(150, 90, 80, '#4a3473'); rock(330, 150, 175, '#33285e'); rock(470, 90, 90, '#4a3473');
+  const sea = g.createLinearGradient(0, hz, 0, H);
+  sea.addColorStop(0, '#5a4a8a'); sea.addColorStop(1, '#1e2a5c');
+  g.fillStyle = sea; g.fillRect(0, hz, W, H - hz);
+  g.strokeStyle = 'rgba(255,227,163,.55)'; g.lineWidth = 3;
+  for (let i = 0; i < 6; i++){ const y = hz + 8 + i * 11, w = 110 - i * 14; g.beginPath(); g.moveTo(W * .52 - w / 2, y); g.lineTo(W * .52 + w / 2, y); g.stroke(); }
+  g.fillStyle = '#231a45'; g.beginPath(); g.moveTo(250, hz + 34); g.lineTo(370, hz + 34); g.quadraticCurveTo(392, hz + 26, 400, hz + 12); g.lineTo(392, hz + 40); g.quadraticCurveTo(320, hz + 46, 258, hz + 42); g.fill();
+  // barcode (decorative)
+  const b = $('#tk-bar').getContext('2d'); b.fillStyle = '#1f1a3d';
+  let x = 0; const seq = [1,0,1,1,0,0,1,0,1,1,1,0,1,0,0,1,1,0,1,0,1,1,0,1,0,0,1,1,1,0,1,0,1,0,0,1,1,0,1,1];
+  seq.forEach(v => { b.fillRect(x, 0, v ? 4 : 2, 34); x += v ? 7 : 5; });
+  // QR look-alike (decorative, not scannable)
+  const q = $('#tk-qr').getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 84, 84); q.fillStyle = '#1f1a3d';
+  let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 19; i++) for (let j = 0; j < 19; j++) if (rnd() > .52) q.fillRect(4 + i * 4, 4 + j * 4, 4, 4);
+  [[4, 4], [56, 4], [4, 56]].forEach(([a, d]) => { q.fillStyle = '#fff'; q.fillRect(a - 1, d - 1, 26, 26); q.fillStyle = '#1f1a3d'; q.fillRect(a, d, 24, 24); q.fillStyle = '#fff'; q.fillRect(a + 4, d + 4, 16, 16); q.fillStyle = '#1f1a3d'; q.fillRect(a + 8, d + 8, 8, 8); });
+})();
+</script>
+
+</body></html>
